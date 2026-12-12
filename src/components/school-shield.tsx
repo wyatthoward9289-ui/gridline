@@ -1,9 +1,11 @@
-import { useEffect } from 'react';
+import { Image } from 'expo-image';
+import { useEffect, useState } from 'react';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { ClipPath, Defs, G, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
 import { glyphFor, MascotGlyph } from '@/components/mascot-glyph';
 import type { School } from '@/data';
+import { schoolLogo } from '@/lib/logos';
 
 // Three crest shapes, so a list of schools doesn't look like one stamp repeated.
 const SHAPES = [
@@ -41,6 +43,8 @@ export const monogram = (name: string) => {
 export const SchoolShield = ({ school, size = 44, animate = true }: { school: Pick<School, 'id' | 'name' | 'mascot' | 'colors'>; size?: number; animate?: boolean }) => {
   const reduced = useReducedMotion();
   const lift = useSharedValue(0);
+  const [failed, setFailed] = useState(false);
+  const logo = schoolLogo(school.id);
   const [c1, c2raw] = school.colors;
   // Trim must stand out from the main color; fall back to white or near-black.
   const c2 = contrast(c1, c2raw) >= 1.6 ? c2raw : lum(c1) > 0.4 ? '#111111' : '#ffffff';
@@ -58,6 +62,15 @@ export const SchoolShield = ({ school, size = 44, animate = true }: { school: Pi
     lift.set(withRepeat(withTiming(1, { duration: 1800, easing: Easing.inOut(Easing.sin) }), -1, true));
   }, [animate, reduced, lift]);
   const liftStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -lift.value * size * 0.03 }, { scale: 1 + lift.value * 0.03 }] }));
+
+  // Real logo while USE_REAL_LOGOS is on; the generated crest if there's none or it fails to load.
+  if (logo && !failed) {
+    return (
+      <Animated.View style={[{ width: size, height: size }, liftStyle]} accessibilityElementsHidden importantForAccessibility="no">
+        <Image source={{ uri: logo }} style={{ width: size, height: size }} contentFit="contain" onError={() => setFailed(true)} />
+      </Animated.View>
+    );
+  }
 
   return (
     <Animated.View style={[{ width: size, height: size }, liftStyle]} accessibilityElementsHidden importantForAccessibility="no">

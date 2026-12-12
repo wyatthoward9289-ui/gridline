@@ -12,6 +12,7 @@ import { GridlineMark } from '@/components/gridline-mark';
 import { Icon } from '@/components/icon';
 import { SideMenu } from '@/components/side-menu';
 import { COLLEGES } from '@/data';
+import { collegeLogo } from '@/lib/logos';
 import { useStore } from '@/lib/store';
 import { BRAND, FONT, initials, usePalette, useShadow } from '@/lib/theme';
 
@@ -142,9 +143,18 @@ export const Avatar = ({ name, uri, size = 36, color = BRAND.blue }: { name: str
     </View>
   );
 
-// College "logo": a badge in team colors (official logos need permission).
+// College logo: the real logo while USE_REAL_LOGOS is on, otherwise (or if it fails to load) a badge in team colors.
 export const CollegeBadge = ({ college, size = 30 }: { college: string; size?: number }) => {
+  const [failed, setFailed] = useState(false);
+  const logo = collegeLogo(college);
   const [color, abbr] = COLLEGES[college.split(',')[0].trim()] ?? ['#444a5e', initials(college)];
+  if (logo && !failed) {
+    return (
+      <View style={{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 4px rgba(16,24,40,0.12)' }}>
+        <Image source={{ uri: logo }} style={{ width: size * 0.82, height: size * 0.82 }} contentFit="contain" onError={() => setFailed(true)} accessibilityLabel={`${college} logo`} />
+      </View>
+    );
+  }
   return (
     <View style={{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
       <Text style={{ color: '#fff', fontWeight: '900', fontSize: abbr.length > 3 ? size * 0.26 : size * 0.33, fontStyle: 'italic' }}>{abbr}</Text>
