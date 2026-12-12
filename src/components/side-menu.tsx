@@ -77,7 +77,7 @@ export const SideMenu = ({ open, onClose }: { open: boolean; onClose: () => void
 
   return (
     <Modal visible={open} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.55)' }, shade]}>
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(16,24,40,0.35)' }, shade]}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close menu" />
       </Animated.View>
       <Animated.View style={[styles.panel, { backgroundColor: p.bg, borderRightColor: p.line, paddingTop: insets.top + 12 }, panel]}>
@@ -111,7 +111,7 @@ export const SideMenu = ({ open, onClose }: { open: boolean; onClose: () => void
 };
 
 const styles = StyleSheet.create({
-  panel: { position: 'absolute', top: 0, bottom: 0, left: 0, width: W, borderRightWidth: StyleSheet.hairlineWidth },
+  panel: { position: 'absolute', top: 0, bottom: 0, left: 0, width: W, borderRightWidth: StyleSheet.hairlineWidth, borderTopRightRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden', boxShadow: '8px 0 30px rgba(16,24,40,0.15)' },
   tile: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 9 },
 });

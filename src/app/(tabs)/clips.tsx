@@ -103,8 +103,8 @@ const ClipCard = memo(function ClipCard({ clip, height, active, bottomPad }: { c
 const NewsFeed = ({ top, bottom }: { top: number; bottom: number }) => {
   const router = useRouter();
   return (
-    <ScrollView contentContainerStyle={{ paddingTop: top + 8, paddingBottom: bottom + 24, paddingHorizontal: 14, gap: 12 }} style={{ backgroundColor: '#05081c' }}>
-      <Display size={30} color="#fff">
+    <ScrollView contentContainerStyle={{ paddingTop: top + 8, paddingBottom: bottom + 24, paddingHorizontal: 14, gap: 12 }} style={{ backgroundColor: '#f4f6fb' }}>
+      <Display size={28}>
         High school football news
       </Display>
       {NEWS.map((n) => {
@@ -116,8 +116,8 @@ const NewsFeed = ({ top, bottom }: { top: number; bottom: number }) => {
             </View>
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={{ color: BRAND.orange, fontWeight: '800', fontSize: 12 }}>{n.kicker.toUpperCase()}</Text>
-              <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16, lineHeight: 20 }}>{n.title}</Text>
-              <Text style={{ color: '#9aa0b4', fontSize: 12.5 }}>
+              <Text style={{ color: '#101828', fontWeight: '800', fontSize: 16, lineHeight: 20 }}>{n.title}</Text>
+              <Text style={{ color: '#667085', fontSize: 12.5 }}>
                 {n.when} · {n.real ? 'Fact-checked' : 'Sample story'}
               </Text>
             </View>
@@ -181,7 +181,7 @@ export default function ClipsScreen() {
         />
       ) : height > 0 ? (
         <View style={styles.empty}>
-          <GlyphTile icon="football.fill" size={64} colors={[BRAND.orange, '#5a1505']} />
+          <GlyphTile icon="football.fill" size={64} colors={[BRAND.orange, '#ffb08f']} />
           <Text style={{ color: '#fff', fontWeight: '800', fontSize: 18, textAlign: 'center' }}>
             {feed === 'following' ? 'No clips from schools you follow yet' : 'No clips from your state yet'}
           </Text>
@@ -189,8 +189,8 @@ export default function ClipsScreen() {
         </View>
       ) : null}
 
-      <View style={styles.overlay} pointerEvents="box-none">
-        <TabHeader title="Clips" dark />
+      <View style={[styles.overlay, feed === 'news' && { experimental_backgroundImage: 'none', backgroundColor: '#f4f6fb' }]} pointerEvents="box-none">
+        <TabHeader title="Clips" dark={feed !== 'news'} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 18, paddingHorizontal: 16 }}>
           {feeds.map(([k, label]) => (
             <Pressable
@@ -203,7 +203,7 @@ export default function ClipsScreen() {
               accessibilityRole="tab"
               accessibilityState={{ selected: feed === k }}
               style={{ minHeight: 40, justifyContent: 'center' }}>
-              <Text style={[styles.feedTab, feed === k && styles.feedTabOn]}>{label}</Text>
+              <Text style={[styles.feedTab, feed === k && styles.feedTabOn, feed === 'news' && { color: feed === k ? '#101828' : '#667085', textShadowColor: 'transparent' }]}>{label}</Text>
               {feed === k ? <View style={[styles.feedBar, { backgroundColor: BRAND.orange }]} /> : null}
             </Pressable>
           ))}
@@ -230,8 +230,8 @@ const styles = StyleSheet.create({
   caption: { color: '#fff', fontSize: 15, lineHeight: 20, marginTop: 8, textShadowColor: '#0008', textShadowRadius: 4 },
   sound: { color: 'rgba(255,255,255,0.8)', fontSize: 13, marginTop: 6 },
   bigHeart: { position: 'absolute', alignSelf: 'center', top: '38%' },
-  news: { flexDirection: 'row', gap: 12, backgroundColor: '#11152a', borderRadius: 18, padding: 12, borderCurve: 'continuous' },
-  newsArt: { width: 74, height: 74, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  news: { flexDirection: 'row', gap: 12, backgroundColor: '#ffffff', borderRadius: 22, padding: 12, borderCurve: 'continuous', boxShadow: '0 6px 18px rgba(16,24,40,0.07)' },
+  newsArt: { width: 74, height: 74, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, padding: 30 },
   fab: { position: 'absolute', right: 14, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.35)' },
 });

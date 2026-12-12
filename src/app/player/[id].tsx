@@ -47,17 +47,19 @@ export default function PlayerScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: p.bg }} contentContainerStyle={{ paddingBottom: insets.bottom + 30 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-      <View style={[styles.hero, { paddingTop: insets.top + 50 }]}>
-        <TeamArt school={school} variant="hero" big={player.pos} animate tag={`CLASS OF ${player.year} // ${school.name.toUpperCase()}`} />
-        <View style={styles.posBig}>
-          <Text style={{ color: '#fff', fontWeight: '900', fontSize: 26, fontStyle: 'italic' }}>{player.pos}</Text>
+      <View style={[styles.hero, { paddingTop: insets.top + 44 }]}>
+        <TeamArt school={school} variant="hero" animate />
+        <View style={[styles.posBig, { backgroundColor: school.colors[0] }]}>
+          <Text style={{ color: '#fff', fontWeight: '900', fontSize: 26 }}>{player.pos}</Text>
         </View>
-        <Display size={36} color="#fff">
+      </View>
+      <View style={[styles.sheet, { backgroundColor: p.card, boxShadow: '0 10px 30px rgba(16,24,40,0.10)' }]}>
+        <Display size={32} style={{ textAlign: 'center' }}>
           {player.name}
         </Display>
         <PressableScale onPress={() => router.push(`/school/${school.id}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <SchoolShield school={school} size={28} animate={false} />
-          <Text style={{ color: '#ffffffd9', fontWeight: '700', fontSize: 15 }}>
+          <Text style={{ color: p.mute, fontWeight: '600', fontSize: 15 }}>
             {school.name} · Class of {player.year}
           </Text>
         </PressableScale>
@@ -167,8 +169,9 @@ export default function PlayerScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingBottom: 26, overflow: 'hidden', minHeight: 360 },
-  posBig: { width: 84, height: 84, borderRadius: 42, backgroundColor: '#ffffff26', alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#ffffff66' },
+  hero: { alignItems: 'center', justifyContent: 'center', paddingBottom: 56, overflow: 'hidden', minHeight: 240 },
+  sheet: { marginHorizontal: 16, marginTop: -40, marginBottom: 8, borderRadius: 28, padding: 18, alignItems: 'center', gap: 8, borderCurve: 'continuous' },
+  posBig: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: '#ffffff', boxShadow: '0 6px 16px rgba(16,24,40,0.2)' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, padding: 16 },
   tileWrap: { width: '31.8%' },
   tile: { width: '100%', aspectRatio: 0.62, borderRadius: 12, overflow: 'hidden', justifyContent: 'flex-end' },

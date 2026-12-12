@@ -3,10 +3,10 @@ import { Platform, useColorScheme } from 'react-native';
 
 // BRAND holds the current accent colors. Settings can swap them (see ACCENTS).
 export const BRAND = {
-  blue: '#2b5bff',
-  blueDeep: '#0f2a9e',
-  navy: '#05070f',
-  orange: '#ff4d1a',
+  blue: '#2f6bff',
+  blueDeep: '#1d4ed8',
+  navy: '#0b1b4d',
+  orange: '#ff5a26',
   gold: '#ffc233',
   green: '#17b26a',
   red: '#f0443a',
@@ -14,7 +14,7 @@ export const BRAND = {
 
 export type Accent = { id: string; name: string; blue: string; blueDeep: string; navy: string; orange: string };
 export const ACCENTS: Accent[] = [
-  { id: 'gridline', name: 'Gridline', blue: '#2b5bff', blueDeep: '#0f2a9e', navy: '#05070f', orange: '#ff4d1a' },
+  { id: 'gridline', name: 'Gridline', blue: '#2f6bff', blueDeep: '#1d4ed8', navy: '#0b1b4d', orange: '#ff5a26' },
   { id: 'burnt', name: 'Burnt Orange', blue: '#bf5700', blueDeep: '#7a3800', navy: '#1c1209', orange: '#3a4a57' },
   { id: 'crimson', name: 'Crimson', blue: '#b3122e', blueDeep: '#6e0a1c', navy: '#14060a', orange: '#d4a017' },
   { id: 'forest', name: 'Forest', blue: '#12804a', blueDeep: '#0a4d2c', navy: '#04140c', orange: '#f2b705' },
@@ -40,13 +40,17 @@ export const useScheme = (): 'light' | 'dark' => {
   return system === 'dark' ? 'dark' : 'light';
 };
 
+// Soft drop shadow for cards in the light look; none in dark.
+export const useShadow = () => (useScheme() === 'dark' ? undefined : '0 6px 18px rgba(16,24,40,0.07), 0 1px 3px rgba(16,24,40,0.05)');
+
+// Light is the main look: airy background, white rounded cards, soft shadows.
 const light = {
-  bg: '#f2f3f7',
+  bg: '#f4f6fb',
   card: '#ffffff',
-  card2: '#eceef4',
-  ink: '#0d0f17',
-  mute: '#5b6072',
-  line: '#e1e3ea',
+  card2: '#eef2f9',
+  ink: '#101828',
+  mute: '#667085',
+  line: '#e6eaf2',
 };
 const dark = {
   bg: '#05070d',
@@ -64,9 +68,10 @@ export const usePalette = (): Palette => {
 };
 
 export const FONT = {
-  display: 'BarlowCondensed_900Black_Italic',
-  displayBold: 'BarlowCondensed_800ExtraBold_Italic',
-  mono: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'ui-monospace, Menlo, monospace' }),
+  // Clean system type (SF Pro on iPhone) for the modern look.
+  display: Platform.select({ ios: 'System', android: 'sans-serif', default: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif' }),
+  displayBold: Platform.select({ ios: 'System', android: 'sans-serif', default: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif' }),
+  mono: Platform.select({ ios: 'System', android: 'sans-serif', default: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif' }),
 };
 
 export const initials = (name: string) =>

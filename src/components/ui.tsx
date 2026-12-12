@@ -13,7 +13,7 @@ import { Icon } from '@/components/icon';
 import { SideMenu } from '@/components/side-menu';
 import { COLLEGES } from '@/data';
 import { useStore } from '@/lib/store';
-import { BRAND, FONT, initials, usePalette } from '@/lib/theme';
+import { BRAND, FONT, initials, usePalette, useShadow } from '@/lib/theme';
 
 export const tap = () => {
   if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
@@ -45,7 +45,7 @@ export const PressableScale = ({ style, outerStyle, onPress, children, haptic = 
 export const Display = ({ children, size = 28, color, style, lines }: { children: ReactNode; size?: number; color?: string; style?: StyleProp<TextStyle>; lines?: number }) => {
   const p = usePalette();
   return (
-    <Text numberOfLines={lines} style={[{ fontFamily: FONT.display, fontSize: size, lineHeight: size * 1.05, color: color ?? p.ink, textTransform: 'uppercase' }, style]}>
+    <Text numberOfLines={lines} style={[{ fontFamily: FONT.display, fontWeight: '800', fontSize: size, lineHeight: size * 1.18, letterSpacing: -0.4, color: color ?? p.ink }, style]}>
       {children}
     </Text>
   );
@@ -53,13 +53,14 @@ export const Display = ({ children, size = 28, color, style, lines }: { children
 
 export const Chip = ({ label, on, onPress, small }: { label: string; on?: boolean; onPress?: () => void; small?: boolean }) => {
   const p = usePalette();
+  const shadow = useShadow();
   return (
     <PressableScale
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: !!on }}
-      style={[s.chip, small && { minHeight: 34, paddingHorizontal: 12 }, { backgroundColor: on ? p.blue : p.card, borderColor: on ? p.blue : p.line }, on && { boxShadow: `0 0 14px ${p.blue}66` }]}>
-      <Text style={{ color: on ? '#fff' : p.ink, fontWeight: '700', fontSize: small ? 13 : 14.5 }}>{label}</Text>
+      style={[s.chip, small && { minHeight: 36, paddingHorizontal: 14 }, { backgroundColor: on ? p.blue : p.card, borderColor: on ? p.blue : p.line }, on ? { boxShadow: `0 4px 12px ${p.blue}40` } : shadow ? { boxShadow: '0 1px 2px rgba(16,24,40,0.05)' } : null]}>
+      <Text style={{ color: on ? '#fff' : p.ink, fontWeight: '700', fontSize: small ? 13.5 : 14.5 }}>{label}</Text>
     </PressableScale>
   );
 };
@@ -74,15 +75,15 @@ export const SamplePill = () => <Pill label="SAMPLE" color="#8a8fa3" />;
 
 export const Card = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => {
   const p = usePalette();
-  return <View style={[s.card, { backgroundColor: p.card, borderColor: p.line, boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05)' }, style]}>{children}</View>;
+  const shadow = useShadow();
+  return <View style={[s.card, { backgroundColor: p.card, borderColor: shadow ? 'transparent' : p.line, boxShadow: shadow }, style]}>{children}</View>;
 };
 
 export const SectionTitle = ({ children, right, kicker }: { children: ReactNode; right?: ReactNode; kicker?: string }) => (
   <View style={s.sectionRow}>
-    <View style={[s.accent, { backgroundColor: BRAND.orange }]} />
     <View style={{ flex: 1 }}>
-      {kicker ? <Hud>{kicker}</Hud> : null}
-      <Display size={22}>{children}</Display>
+      {kicker ? <Hud color={BRAND.orange}>{kicker}</Hud> : null}
+      <Display size={21}>{children}</Display>
     </View>
     {right}
   </View>
@@ -102,15 +103,16 @@ export const GlyphTile = ({ icon, size = 44, colors, tint = '#fff' }: { icon: SF
 // Small monospace "HUD" label, used for kickers and data captions.
 export const Hud = ({ children, color }: { children: ReactNode; color?: string }) => {
   const p = usePalette();
-  return <Text style={{ fontFamily: FONT.mono, fontSize: 10.5, letterSpacing: 1.4, color: color ?? p.mute, textTransform: 'uppercase' }}>{children}</Text>;
+  return <Text style={{ fontFamily: FONT.mono, fontWeight: '700', fontSize: 11, letterSpacing: 0.6, color: color ?? p.mute, textTransform: 'uppercase' }}>{children}</Text>;
 };
 
 // A number with a caption, for stat rows.
 export const StatTile = ({ value, label, accent, style }: { value: string; label: string; accent?: string; style?: StyleProp<ViewStyle> }) => {
   const p = usePalette();
+  const shadow = useShadow();
   return (
-    <View style={[s.stat, { backgroundColor: p.card, borderColor: p.line }, style]}>
-      <Text style={{ color: accent ?? p.ink, fontFamily: FONT.display, fontSize: 28, lineHeight: 30, fontVariant: ['tabular-nums'] }}>{value}</Text>
+    <View style={[s.stat, { backgroundColor: p.card, borderColor: shadow ? 'transparent' : p.line, boxShadow: shadow }, style]}>
+      <Text style={{ color: accent ?? p.ink, fontFamily: FONT.display, fontWeight: '800', fontSize: 26, lineHeight: 30, letterSpacing: -0.5, fontVariant: ['tabular-nums'] }}>{value}</Text>
       <Hud>{label}</Hud>
     </View>
   );
@@ -193,10 +195,10 @@ export const TabHeader = ({ title, dark }: { title: string; dark?: boolean }) =>
         <GridlineMark size={30} />
       </Pressable>
       <SideMenu open={menu} onClose={() => setMenu(false)} />
-      <Display size={26} color={ink} style={{ flex: 1 }}>
+      <Display size={28} color={ink} style={{ flex: 1, letterSpacing: -0.8 }}>
         {title}
       </Display>
-      <Pressable onPress={() => router.push('/notifications')} accessibilityLabel="Notifications" hitSlop={8} style={[s.iconBtn, { backgroundColor: dark ? 'rgba(255,255,255,0.14)' : p.card }]}>
+      <Pressable onPress={() => router.push('/notifications')} accessibilityLabel="Notifications" hitSlop={8} style={[s.iconBtn, { backgroundColor: dark ? 'rgba(255,255,255,0.14)' : p.card, boxShadow: dark ? undefined : '0 2px 8px rgba(16,24,40,0.08)' }]}>
         <Icon name="bell.fill" size={18} color={ink} />
         <View style={[s.dot, { backgroundColor: BRAND.orange }]} />
       </Pressable>
@@ -210,13 +212,13 @@ export const TabHeader = ({ title, dark }: { title: string; dark?: boolean }) =>
 export const s = StyleSheet.create({
   chip: { minHeight: 40, paddingHorizontal: 15, borderRadius: 999, borderWidth: 1, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 },
   pill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, alignSelf: 'flex-start' },
-  card: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 14, borderCurve: 'continuous' },
+  card: { borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, padding: 16, borderCurve: 'continuous' },
   sectionRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginTop: 26, marginBottom: 10 },
   accent: { width: 4, alignSelf: 'stretch', borderRadius: 2, minHeight: 22 },
-  stat: { flex: 1, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 12, paddingHorizontal: 12, gap: 2, borderCurve: 'continuous' },
-  button: { minHeight: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, borderCurve: 'continuous' },
-  seg: { flexDirection: 'row', borderRadius: 14, padding: 3, marginHorizontal: 16, marginTop: 8 },
-  segItem: { flex: 1, minHeight: 40, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  stat: { flex: 1, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 12, paddingHorizontal: 12, gap: 2, borderCurve: 'continuous' },
+  button: { minHeight: 54, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, borderCurve: 'continuous' },
+  seg: { flexDirection: 'row', borderRadius: 999, padding: 4, marginHorizontal: 16, marginTop: 8 },
+  segItem: { flex: 1, minHeight: 38, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingBottom: 8 },
   iconBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   dot: { position: 'absolute', top: 7, right: 8, width: 8, height: 8, borderRadius: 4 },

@@ -39,7 +39,7 @@ const RAW: Raw[] = [
     cls: '6A', div: 'Division II',
     final: 'Fri, Dec 18 · 7:00 PM',
     qf: ['Denton Guyer 35|Southlake Carroll 27', 'North Crowley 34|Spring Westfield 14', 'Sheldon C.E. King 50|Humble Atascocita 10', 'Austin Westlake 41|Dripping Springs 22'],
-    sf: ['Denton Guyer|12-2|North Crowley|14-0|||Fri 7:00 PM|McKinney ISD Stadium, McKinney', 'Sheldon C.E. King|13-1|Austin Westlake|13-1|||Fri 7:00 PM|Legacy Stadium, Katy'],
+    sf: ['Denton Guyer|12-2|North Crowley|14-0|||Fri 7:00 PM|McKinney ISD Stadium, McKinney', 'Sheldon C.E. King|13-1|Austin Westlake|13-1|30|27|Fri 7:00 PM|Legacy Stadium, Katy'],
   },
   {
     cls: '5A', div: 'Division I',

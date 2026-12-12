@@ -126,7 +126,7 @@ export default function PlayoffGameScreen() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: p.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={100}>
       <Stack.Screen options={{ title: `${label} · ${round.replace('State ', '')}` }} />
       <ScrollView contentContainerStyle={{ paddingBottom: 16 }} keyboardShouldPersistTaps="handled">
-        <LinearGradient colors={[BRAND.blueDeep, BRAND.navy]} style={styles.board}>
+        <LinearGradient colors={[BRAND.blue, '#6d9bff']} style={styles.board}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
             <Side t={g.a} score={g.sa} show={started} />
             <View style={{ alignItems: 'center', gap: 6, width: 92, paddingTop: 16 }}>

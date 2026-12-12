@@ -60,7 +60,7 @@ export default function Onboarding() {
   };
 
   return (
-    <LinearGradient colors={[BRAND.blue, BRAND.blueDeep, BRAND.navy]} style={{ flex: 1, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }}>
+    <LinearGradient colors={[BRAND.blue, '#5b8cff', '#a9c4ff']} style={{ flex: 1, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }}>
       {step > 0 ? (
         <View style={styles.top}>
           <Pressable onPress={() => setStep((s) => s - 1)} accessibilityLabel="Back" hitSlop={10} style={{ minWidth: 50, minHeight: 40, justifyContent: 'center' }}>

@@ -7,7 +7,7 @@ import Svg, { Circle, Defs, G, LinearGradient as SvgGradient, Path, RadialGradie
 import { SchoolShield } from '@/components/school-shield';
 import type { School } from '@/data';
 
-// Generated "Friday night" stadium scene in a school's colors, used where there's no photo or video:
+// Generated sunny game-day stadium scene in a school's colors, used where there's no photo or video:
 // clips without video, school and player headers, thumbnails. Light towers, a crowd in the stands,
 // a striped field in perspective and the school's crest at midfield.
 type Props = {
@@ -48,7 +48,7 @@ export const TeamArt = ({ school, big, variant = 'full', animate = false, seed =
   // Crowd: little dots in the stands, mostly team colors, fixed per school and clip.
   const crowd = useMemo(() => {
     const r = rand(hash(school.id) + seed * 7919);
-    const colors = [c1, c2, '#d9dde8', '#8a93a8', c1, c2];
+    const colors = [c1, c2, '#ffffff', '#9aa6bd', c1, c2, '#ffb547'];
     return Array.from({ length: compact ? 160 : 320 }, () => ({
       x: r() * 100,
       y: 63 + r() * 15.5,
@@ -65,37 +65,47 @@ export const TeamArt = ({ school, big, variant = 'full', animate = false, seed =
       <Svg width="100%" height="100%" viewBox="0 0 100 160" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill}>
         <Defs>
           <SvgGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#03050c" />
-            <Stop offset="0.75" stopColor="#0b1224" />
-            <Stop offset="1" stopColor={c1} stopOpacity={0.55} />
+            <Stop offset="0" stopColor="#6fb2ff" />
+            <Stop offset="0.7" stopColor="#cfe6ff" />
+            <Stop offset="1" stopColor="#f3f8ff" />
           </SvgGradient>
           <SvgGradient id={`${id}-turf`} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#2f8a45" />
-            <Stop offset="1" stopColor="#0b3517" />
+            <Stop offset="0" stopColor="#5cc878" />
+            <Stop offset="1" stopColor="#2f9a50" />
           </SvgGradient>
           <RadialGradient id={`${id}-pool`} cx="0.5" cy="0.4" r="0.6">
-            <Stop offset="0" stopColor="#ffffff" stopOpacity={0.22} />
+            <Stop offset="0" stopColor="#ffffff" stopOpacity={0.18} />
             <Stop offset="1" stopColor="#ffffff" stopOpacity={0} />
           </RadialGradient>
         </Defs>
 
-        {/* Night sky with a team-color glow over the stadium */}
+        {/* Bright day sky with soft clouds */}
         <Rect x="0" y="0" width="100" height="90" fill={`url(#${id}-sky)`} />
+        <G fill="#ffffff" opacity={0.85}>
+          <Circle cx={22} cy={40} r={4} />
+          <Circle cx={27} cy={38} r={5} />
+          <Circle cx={32} cy={40.5} r={3.6} />
+          <Rect x={20} y={40} width={14} height={4} rx={2} />
+          <Circle cx={62} cy={48} r={3} />
+          <Circle cx={66} cy={46.5} r={4} />
+          <Circle cx={70} cy={48.5} r={2.8} />
+          <Rect x={60} y={48} width={12} height={3} rx={1.5} />
+        </G>
 
         {/* Light towers */}
         {[14, 86].map((x) => (
           <G key={x}>
-            <Path d={`M${x} 26 L${x - 1.2} 70 M${x} 26 L${x + 1.2} 70`} stroke="#1c2438" strokeWidth={1.2} />
-            <Rect x={x - 6} y={17} width={12} height={8} rx={1} fill="#1a2133" />
-            {[0, 1, 2].map((row) => [0, 1, 2, 3].map((col) => <Circle key={`${row}-${col}`} cx={x - 4.2 + col * 2.8} cy={19 + row * 2.4} r={0.9} fill="#fffbe8" />))}
+            <Path d={`M${x} 26 L${x - 1.2} 70 M${x} 26 L${x + 1.2} 70`} stroke="#9aa6bd" strokeWidth={1.2} />
+            <Rect x={x - 6} y={17} width={12} height={8} rx={1.5} fill="#7d89a3" />
+            {[0, 1, 2].map((row) => [0, 1, 2, 3].map((col) => <Circle key={`${row}-${col}`} cx={x - 4.2 + col * 2.8} cy={19 + row * 2.4} r={0.9} fill="#eef3ff" />))}
           </G>
         ))}
 
         {/* Stands and crowd */}
-        <Path d="M0 60 L100 60 L100 80 L0 80 Z" fill="#0a0f1c" />
+        <Path d="M0 60 L100 60 L100 80 L0 80 Z" fill="#dfe5ef" />
         <G>
           {crowd.map((d, i) => (
-            <Circle key={i} cx={d.x} cy={d.y} r={d.s} fill={d.c} opacity={0.55} />
+            <Circle key={i} cx={d.x} cy={d.y} r={d.s} fill={d.c} opacity={0.8} />
           ))}
         </G>
         <Rect x="0" y="79" width="100" height="2.2" fill={c1} />
@@ -111,11 +121,11 @@ export const TeamArt = ({ school, big, variant = 'full', animate = false, seed =
                 key={`s${t}`}
                 d={`M${fieldX(t, -1)} ${fieldY(t)} L${fieldX(t, 1)} ${fieldY(t)} L${fieldX(lines[i + 1], 1)} ${fieldY(lines[i + 1])} L${fieldX(lines[i + 1], -1)} ${fieldY(lines[i + 1])} Z`}
                 fill="#ffffff"
-                opacity={0.05}
+                opacity={0.09}
               />
             ) : null,
           )}
-        <G stroke="#ffffff" strokeOpacity={0.75}>
+        <G stroke="#ffffff" strokeOpacity={0.9}>
           {lines.map((t) => (
             <Path key={`y${t}`} d={`M${fieldX(t, -1)} ${fieldY(t)} L${fieldX(t, 1)} ${fieldY(t)}`} strokeWidth={0.25 + t * 0.6} />
           ))}
@@ -128,19 +138,17 @@ export const TeamArt = ({ school, big, variant = 'full', animate = false, seed =
         <Rect x="0" y="70" width="100" height="90" fill={`url(#${id}-pool)`} />
       </Svg>
 
-      {/* Glowing lights (animated) */}
+      {/* Sun glow (gently pulses when animated) */}
       <Animated.View style={[StyleSheet.absoluteFill, glowStyle]}>
         <Svg width="100%" height="100%" viewBox="0 0 100 160" preserveAspectRatio="xMidYMid slice">
-          {[14, 86].map((x) => (
-            <Circle key={x} cx={x} cy={21} r={compact ? 14 : 18} fill={`url(#${id}-l2)`} />
-          ))}
           <Defs>
             <RadialGradient id={`${id}-l2`} cx="0.5" cy="0.5" r="0.5">
-              <Stop offset="0" stopColor="#ffffff" stopOpacity={0.9} />
-              <Stop offset="0.3" stopColor="#dfe8ff" stopOpacity={0.35} />
-              <Stop offset="1" stopColor="#9db4ff" stopOpacity={0} />
+              <Stop offset="0" stopColor="#fffdf2" stopOpacity={1} />
+              <Stop offset="0.25" stopColor="#fff3c4" stopOpacity={0.7} />
+              <Stop offset="1" stopColor="#ffffff" stopOpacity={0} />
             </RadialGradient>
           </Defs>
+          <Circle cx={50} cy={10} r={compact ? 22 : 26} fill={`url(#${id}-l2)`} />
         </Svg>
       </Animated.View>
 
@@ -156,7 +164,7 @@ export const TeamArt = ({ school, big, variant = 'full', animate = false, seed =
           <Text style={[styles.chipText, compact ? { fontSize: 10 } : null]}>{big}</Text>
         </View>
       ) : null}
-      <LinearGradient colors={['transparent', 'rgba(0,0,0,0.85)']} style={[StyleSheet.absoluteFill, { top: compact ? '55%' : '55%' }]} />
+      <LinearGradient colors={['transparent', 'rgba(10,20,40,0.7)']} style={[StyleSheet.absoluteFill, { top: compact ? '62%' : '58%' }]} />
     </View>
   );
 };

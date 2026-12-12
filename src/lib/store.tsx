@@ -26,6 +26,7 @@ type Persisted = {
   appearance: Appearance;
   accent: string;
   bracketPicks: Record<string, string>; // playoff game id → picked team name
+  look: number; // bumps when the default look changes
 };
 
 const DEFAULTS: Persisted = {
@@ -40,9 +41,10 @@ const DEFAULTS: Persisted = {
   picks: {},
   liked: {},
   recent: [],
-  appearance: 'dark',
+  appearance: 'light',
   accent: 'gridline',
   bracketPicks: {},
+  look: 2,
 };
 const KEY = 'gridline.v1';
 
@@ -75,7 +77,9 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
       .then((raw) => {
         if (raw) {
           const saved = JSON.parse(raw) as Partial<Persisted>;
-          setState({ ...DEFAULTS, ...saved, toggles: { ...DEFAULTS.toggles, ...saved.toggles }, profile: { ...DEFAULTS.profile, ...saved.profile } });
+          // Look 2 is the light redesign: move everyone to light once; they can still pick Dark in Settings.
+          const relook = saved.look !== 2 ? { appearance: 'light' as const, look: 2 } : null;
+          setState({ ...DEFAULTS, ...saved, ...relook, toggles: { ...DEFAULTS.toggles, ...saved.toggles }, profile: { ...DEFAULTS.profile, ...saved.profile } });
         }
       })
       .catch(() => {})

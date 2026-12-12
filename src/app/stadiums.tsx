@@ -30,7 +30,7 @@ const VenueCard = ({ v }: { v: Venue }) => {
   const home = v.home ? findSchool(v.home) : undefined;
   return (
     <View style={[styles.card, { backgroundColor: p.card, borderColor: p.line }]}>
-      <LinearGradient colors={[v.colors[0], '#05070d']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+      <LinearGradient colors={['#7fbaff', '#e3f0ff']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
         {/* simple field lines so every card has a stadium feel */}
         <View style={styles.field}>
           {[0, 1, 2, 3, 4, 5, 6].map((i) => (

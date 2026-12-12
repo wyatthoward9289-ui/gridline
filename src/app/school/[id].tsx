@@ -70,44 +70,46 @@ export default function SchoolScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: p.bg }} contentContainerStyle={{ paddingBottom: insets.bottom + 30 }} contentInsetAdjustmentBehavior="never">
-      <View style={[styles.hero, { paddingTop: insets.top + 50 }]}>
-        <TeamArt school={school} variant="hero" animate tag={`${school.kind ? school.kind.toUpperCase() + ' // ' : ''}${school.city.toUpperCase()}, ${school.state}`} />
-        <SchoolShield school={school} size={96} />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Display size={38} color="#fff" style={{ textAlign: 'center' }}>
-            {school.name}
-          </Display>
-        </View>
-        <Text style={styles.heroSub}>
+      <View style={[styles.hero, { paddingTop: insets.top + 44 }]}>
+        <TeamArt school={school} variant="hero" animate />
+        <SchoolShield school={school} size={104} />
+      </View>
+      <View style={[styles.sheet, { backgroundColor: p.card, boxShadow: '0 10px 30px rgba(16,24,40,0.10)' }]}>
+        <Display size={34} style={{ textAlign: 'center' }}>
+          {school.name}
+        </Display>
+        <Text style={[styles.heroSub, { color: p.mute }]}>
           {school.mascot ? `${school.mascot} · ` : ''}
           {school.city}, {STATE_NAME[school.state] ?? school.state}
           {school.kind ? ` · ${school.kind}` : ''}
         </Text>
         {school.sample ? <SamplePill /> : null}
         <View style={styles.stats}>
-          <View style={styles.stat}>
-            <Text style={styles.statNum}>{stateRank ? `#${stateRank.rank}` : regionRank ? `#${regionRank.rank}` : school.titlesShort}</Text>
-            <Text style={styles.statLabel}>{stateRank ? `In ${STATE_NAME[school.state] ?? school.state}` : regionRank ? 'Mountain West' : 'Titles'}</Text>
+          <View style={[styles.stat, { backgroundColor: p.card2 }]}>
+            <Text style={[styles.statNum, { color: p.ink }]}>{stateRank ? `#${stateRank.rank}` : regionRank ? `#${regionRank.rank}` : school.titlesShort}</Text>
+            <Text style={[styles.statLabel, { color: p.mute }]}>{stateRank ? `In ${STATE_NAME[school.state] ?? school.state}` : regionRank ? 'Mountain West' : 'Titles'}</Text>
           </View>
-          <View style={styles.stat}>
-            <Text style={styles.statNum}>{school.alumniPending && !school.gameAlumni.length ? '–' : school.gameAlumni.length}</Text>
-            <Text style={styles.statLabel}>In Madden 27</Text>
+          <View style={[styles.stat, { backgroundColor: p.card2 }]}>
+            <Text style={[styles.statNum, { color: p.ink }]}>{school.alumniPending && !school.gameAlumni.length ? '–' : school.gameAlumni.length}</Text>
+            <Text style={[styles.statLabel, { color: p.mute }]}>In Madden 27</Text>
           </View>
-          <View style={styles.stat}>
-            <Text style={styles.statNum}>{school.collegeAlumni.length}</Text>
-            <Text style={styles.statLabel}>College alumni</Text>
+          <View style={[styles.stat, { backgroundColor: p.card2 }]}>
+            <Text style={[styles.statNum, { color: p.ink }]}>{school.collegeAlumni.length}</Text>
+            <Text style={[styles.statLabel, { color: p.mute }]}>College alumni</Text>
           </View>
         </View>
-        <PressableScale
-          onPress={() => toggleFollow(school.id)}
-          accessibilityLabel={following ? 'Unfollow' : 'Follow'}
-          style={[styles.follow, { backgroundColor: following ? '#ffffff26' : BRAND.orange }]}>
-          <Text style={{ color: '#fff', fontWeight: '900', fontSize: 16 }}>{following ? '✓ Following' : 'Follow'}</Text>
-        </PressableScale>
-        <Text onPress={share} accessibilityRole="button" style={{ color: '#fff', fontWeight: '800', padding: 6 }}>
-          ↗ Share
-        </Text>
-        <Text style={{ color: '#ffffffb3', fontSize: 13, textAlign: 'center' }}>{school.titles}</Text>
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
+          <PressableScale
+            onPress={() => toggleFollow(school.id)}
+            accessibilityLabel={following ? 'Unfollow' : 'Follow'}
+            style={[styles.follow, { backgroundColor: following ? p.card2 : BRAND.orange }]}>
+            <Text style={{ color: following ? p.ink : '#fff', fontWeight: '800', fontSize: 16 }}>{following ? '✓ Following' : 'Follow'}</Text>
+          </PressableScale>
+          <PressableScale onPress={share} accessibilityLabel="Share" style={[styles.follow, { backgroundColor: p.card2, paddingHorizontal: 22 }]}>
+            <Text style={{ color: p.ink, fontWeight: '800', fontSize: 16 }}>↗ Share</Text>
+          </PressableScale>
+        </View>
+        {school.titles ? <Text style={{ color: p.mute, fontSize: 13, textAlign: 'center' }}>{school.titles}</Text> : null}
       </View>
 
       {school.ranks?.length ? (
@@ -156,7 +158,7 @@ export default function SchoolScreen() {
       {school.gameAlumni.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
           {school.gameAlumni.map((a) => (
-            <LinearGradient key={a.name} colors={['#1b1f2e', '#05081c']} style={styles.gameCard}>
+            <LinearGradient key={a.name} colors={['#2f6bff', '#7aa3ff']} style={styles.gameCard}>
               <Text style={{ color: BRAND.gold, fontWeight: '900', fontSize: 11 }}>MADDEN NFL 27</Text>
               <Text style={styles.ovr}>{a.ovr}</Text>
               <Text style={{ color: '#ffffffaa', fontSize: 11, fontWeight: '800' }}>OVR</Text>
@@ -172,13 +174,13 @@ export default function SchoolScreen() {
         </ScrollView>
       ) : school.alumniPending ? (
         <Card style={{ marginHorizontal: 16, alignItems: 'center', gap: 6, paddingVertical: 22 }}>
-          <GlyphTile icon="magnifyingglass" size={56} colors={[school.colors[0], '#0b0f1c']} />
+          <GlyphTile icon="magnifyingglass" size={56} colors={[school.colors[0], '#9aa6bd']} />
           <Display size={22}>Checking the roster</Display>
           <Text style={{ color: p.mute, textAlign: 'center' }}>We haven&apos;t matched {school.name} alumni to Madden 27 and College Football 27 yet.</Text>
         </Card>
       ) : (
         <Card style={{ marginHorizontal: 16, alignItems: 'center', gap: 6, paddingVertical: 22 }}>
-          <GlyphTile icon="gamecontroller.fill" size={56} colors={[BRAND.orange, '#5a1505']} />
+          <GlyphTile icon="gamecontroller.fill" size={56} colors={[BRAND.orange, '#ffb08f']} />
           <Display size={24}>You&apos;re Out of Luck</Display>
           <Text style={{ color: p.mute, textAlign: 'center' }}>No alumni from {school.name} are in Madden 27 or College Football 27 yet.</Text>
         </Card>
@@ -267,12 +269,13 @@ export default function SchoolScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingBottom: 26, overflow: 'hidden', minHeight: 360 },
-  heroSub: { color: '#ffffffcc', fontWeight: '700', fontSize: 15 },
+  hero: { alignItems: 'center', justifyContent: 'center', paddingBottom: 56, overflow: 'hidden', minHeight: 250 },
+  sheet: { marginHorizontal: 16, marginTop: -40, borderRadius: 28, padding: 18, alignItems: 'center', gap: 8, borderCurve: 'continuous' },
+  heroSub: { fontWeight: '600', fontSize: 15, textAlign: 'center' },
   stats: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  stat: { backgroundColor: '#ffffff1a', borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12, alignItems: 'center', minWidth: 96 },
-  statNum: { color: '#fff', fontWeight: '900', fontSize: 20, fontStyle: 'italic' },
-  statLabel: { color: '#ffffffb3', fontSize: 11.5, fontWeight: '700' },
+  stat: { borderRadius: 18, paddingVertical: 10, paddingHorizontal: 12, alignItems: 'center', minWidth: 96 },
+  statNum: { fontWeight: '800', fontSize: 20 },
+  statLabel: { fontSize: 11.5, fontWeight: '600' },
   follow: { minHeight: 48, borderRadius: 999, paddingHorizontal: 34, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
   gameCard: { width: 140, borderRadius: 18, padding: 14, borderWidth: 1, borderColor: '#ffc23355' },
   ovr: { color: '#fff', fontSize: 46, fontWeight: '900', fontStyle: 'italic', lineHeight: 50, marginTop: 6 },

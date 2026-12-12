@@ -43,7 +43,7 @@ const PlayoffHero = () => {
   const live = g.status === 'live';
   return (
     <PressableScale onPress={() => router.push('/playoffs')} style={{ marginHorizontal: 16, marginTop: 14 }} accessibilityLabel={`${label} state semifinal: ${g.a.name} vs ${g.b.name}`}>
-      <LinearGradient colors={[BRAND.blueDeep, '#0b0f1c']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.live}>
+      <LinearGradient colors={[BRAND.blue, '#6d9bff']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.live}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           {live ? <LiveDot /> : null}
           <Hud color="#fff">{`${live ? 'Live now' : mine ? 'Your team plays' : 'Up next'} · UIL ${label} state semifinal`}</Hud>
@@ -65,7 +65,7 @@ const PlayoffHero = () => {
           })}
         </View>
         <Text style={{ color: '#ffffffcc', fontSize: 13, textAlign: 'center' }}>{[g.when, g.site].filter(Boolean).join(' · ')}</Text>
-        <Text style={{ color: BRAND.orange, fontSize: 12.5, fontWeight: '800', textAlign: 'center' }}>See all 10 brackets ›</Text>
+        <Text style={{ color: '#fff', fontSize: 13, fontWeight: '800', textAlign: 'center' }}>See all 10 brackets ›</Text>
       </LinearGradient>
     </PressableScale>
   );
@@ -253,7 +253,7 @@ export default function HomeScreen() {
         })}
 
         <PressableScale onPress={() => router.push('/play')} style={{ marginHorizontal: 16, marginTop: 18 }} accessibilityLabel="Play quizzes">
-          <LinearGradient colors={[BRAND.blue, BRAND.blueDeep, '#05070f']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.play}>
+          <LinearGradient colors={[BRAND.orange, '#ff8a5c']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.play}>
             <View style={{ flex: 1, gap: 4 }}>
               <Hud color="#ffffffcc">Play</Hud>
               <Text style={{ color: '#fff', fontFamily: FONT.display, fontSize: 28, lineHeight: 30 }}>QUIZ YOURSELF</Text>

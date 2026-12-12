@@ -36,7 +36,7 @@ const RivalryCard = ({ r }: { r: Rivalry }) => {
   const p = usePalette();
   return (
     <View style={[styles.card, { backgroundColor: p.card, borderColor: p.line }]}>
-      <LinearGradient colors={[r.a.color, '#05070d', r.b.color]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.hero}>
+      <LinearGradient colors={[r.a.color, '#7d89a3', r.b.color]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.hero}>
         {r.nickname ? <Text style={styles.nick}>{r.nickname.toUpperCase()}</Text> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Side side={r.a} score={r.last?.sa} won={r.last?.winner === 'a'} />
