@@ -20,17 +20,21 @@ export const tap = () => {
 export const PressableScale = ({ style, outerStyle, onPress, children, haptic = true, ...rest }: PressableProps & { style?: StyleProp<ViewStyle>; outerStyle?: StyleProp<ViewStyle>; haptic?: boolean; children: ReactNode }) => {
   const scale = useSharedValue(1);
   const anim = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  // Layout props (flex, width, margins) belong on the outer Pressable so sizing works as expected.
+  const { flex, flexGrow, flexShrink, flexBasis, width, alignSelf, margin, marginHorizontal, marginVertical, marginTop, marginBottom, marginLeft, marginRight, ...inner } = StyleSheet.flatten(style) ?? {};
+  const layout = { flex, flexGrow, flexShrink, flexBasis, alignSelf, margin, marginHorizontal, marginVertical, marginTop, marginBottom, marginLeft, marginRight, width };
+  const innerStyle = width !== undefined || flex !== undefined || flexGrow !== undefined ? { ...inner, ...(flex !== undefined || flexGrow !== undefined ? { flex: 1 } : null), ...(width !== undefined ? { width: '100%' as const } : null) } : inner;
   return (
     <Pressable
       {...rest}
-      style={outerStyle}
+      style={[layout, outerStyle]}
       onPressIn={() => scale.set(withSpring(0.96, { duration: 150 }))}
       onPressOut={() => scale.set(withSpring(1, { duration: 200 }))}
       onPress={(e) => {
         if (haptic) tap();
         onPress?.(e);
       }}>
-      <Animated.View style={[style, anim]}>{children}</Animated.View>
+      <Animated.View style={[innerStyle, anim]}>{children}</Animated.View>
     </Pressable>
   );
 };
