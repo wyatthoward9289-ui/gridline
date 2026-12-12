@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
 import { PlayerRow, SchoolRow } from '@/components/rows';
 import { Chip, Note, Segmented, TabHeader } from '@/components/ui';
-import { PLAYERS, SCHOOLS, schoolById, STATE_NAME, stateLabel } from '@/data';
+import { PLAYERS, SCHOOLS, schoolById, STATE_NAME, stateLabel, type Player, type School } from '@/data';
 import { usePalette } from '@/lib/theme';
 
 const POS_GROUPS: Record<string, string[]> = { OL: ['OT', 'OG', 'C'], DL: ['EDGE', 'DT', 'DE'], DB: ['CB', 'S'] };
@@ -17,11 +17,17 @@ export default function SearchScreen() {
   const [q, setQ] = useState('');
   const [stateF, setStateF] = useState('All');
   const [posF, setPosF] = useState('All');
-  const states = useMemo(() => ['All', ...Array.from(new Set(SCHOOLS.map((s) => s.state)))], []);
+  const [kindF, setKindF] = useState<'All' | 'Public' | 'Private' | 'Ranked nationally'>('All');
+  const states = useMemo(() => {
+    const count: Record<string, number> = {};
+    SCHOOLS.forEach((s) => (count[s.state] = (count[s.state] ?? 0) + 1));
+    return ['All', ...Object.keys(count).sort((x, y) => count[y] - count[x] || x.localeCompare(y))];
+  }, []);
   const query = q.trim().toLowerCase();
 
   const schools = SCHOOLS.filter((s) => {
     if (stateF !== 'All' && s.state !== stateF) return false;
+    if (kindF === 'Public' || kindF === 'Private' ? s.kind !== kindF : kindF !== 'All' && !s.ranks?.some((r) => r.scope === 'National')) return false;
     const hay = `${s.name} ${s.mascot} ${s.city} ${s.state} ${STATE_NAME[s.state] ?? ''}`.toLowerCase();
     return !query || hay.includes(query);
   });
@@ -75,19 +81,42 @@ export default function SearchScreen() {
           ))}
         </ScrollView>
       </View>
-      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 80 }}>
-        {mode === 'schools' ? schools.map((s) => <SchoolRow key={s.id} school={s} />) : athletes.map((pl) => <PlayerRow key={pl.id} player={pl} />)}
-        {(mode === 'schools' ? schools : athletes).length === 0 ? (
+      <FlatList<School | Player>
+        data={mode === 'schools' ? schools : athletes}
+        keyExtractor={(x) => x.id}
+        renderItem={({ item }) => ('mascot' in item ? <SchoolRow school={item} animate={false} /> : <PlayerRow player={item} />)}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
+        initialNumToRender={12}
+        windowSize={7}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 80 }}
+        ListHeaderComponent={
+          mode === 'schools' ? (
+            <View>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 8 }}>
+                {(['All', 'Public', 'Private', 'Ranked nationally'] as const).map((k) => (
+                  <Chip key={k} small label={k} on={kindF === k} onPress={() => setKindF(k)} />
+                ))}
+              </ScrollView>
+              <Text style={{ color: p.mute, fontSize: 12.5, fontWeight: '700', paddingHorizontal: 16, paddingBottom: 4 }}>
+                {schools.length} {schools.length === 1 ? 'school' : 'schools'}
+              </Text>
+            </View>
+          ) : undefined
+        }
+        ListEmptyComponent={
           <Text style={{ color: p.mute, textAlign: 'center', marginTop: 30, fontSize: 15 }}>
-            {mode === 'schools' ? 'No schools match. The full app will have every school in the country.' : 'No athletes match that search.'}
+            {mode === 'schools' ? 'No ranked schools match. More states are coming.' : 'No athletes match that search.'}
           </Text>
-        ) : null}
-        <Note>
-          {mode === 'schools'
-            ? 'Real schools with facts from public sources. Mesquite Flats is made up to show what a school with no video game alumni looks like.'
-            : "Athletes are made-up sample profiles. In the full app, players claim their own profile with a parent's OK."}
-        </Note>
-      </ScrollView>
+        }
+        ListFooterComponent={
+          <Note>
+            {mode === 'schools'
+              ? 'Ranked public and private programs from the 2026 High School On SI state and national rankings. Mesquite Flats is made up to show an empty school page.'
+              : "Athletes are made-up sample profiles. In the full app, players claim their own profile with a parent's OK."}
+          </Note>
+        }
+      />
     </View>
   );
 }

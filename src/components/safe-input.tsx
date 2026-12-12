@@ -48,7 +48,7 @@ export const SafeInput = ({ placeholder, onSend, bottom = 0 }: { placeholder: st
           maxLength={300}
           style={[styles.input, { color: p.ink, backgroundColor: p.card2, borderColor: blocked ? BRAND.red : 'transparent' }]}
         />
-        <Pressable onPress={send} accessibilityLabel="Send" disabled={!text.trim()} style={[styles.send, { opacity: text.trim() ? 1 : 0.4 }]}>
+        <Pressable onPress={send} accessibilityLabel="Send" disabled={!text.trim()} style={[styles.send, { backgroundColor: BRAND.blue, opacity: text.trim() ? 1 : 0.4 }]}>
           <Icon name="paperplane.fill" size={18} />
         </Pressable>
       </View>
@@ -58,6 +58,6 @@ export const SafeInput = ({ placeholder, onSend, bottom = 0 }: { placeholder: st
 
 const styles = StyleSheet.create({
   input: { flex: 1, minHeight: 44, borderRadius: 22, paddingHorizontal: 16, fontSize: 16, borderWidth: 1.5 },
-  send: { width: 44, height: 44, borderRadius: 22, backgroundColor: BRAND.blue, alignItems: 'center', justifyContent: 'center' },
+  send: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   flag: { flexDirection: 'row', gap: 8, alignItems: 'center', borderRadius: 12, padding: 10, marginBottom: 8 },
 });

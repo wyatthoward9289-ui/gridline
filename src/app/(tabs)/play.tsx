@@ -25,7 +25,7 @@ export default function PlayScreen() {
   const p = usePalette();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { quizBest, subscribed } = useStore();
+  const { quizBest } = useStore();
   const best = (k: string, total: number) => (quizBest[k] != null ? `Best: ${quizBest[k]}/${Math.min(8, total)} · Play again` : 'Start quiz');
 
   return (
@@ -34,7 +34,7 @@ export default function PlayScreen() {
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 80 }}>
         <SectionTitle>Quizzes</SectionTitle>
         <PlayCard
-          emoji="🏫"
+          emoji="🧠"
           title="High school football knowledge"
           body="Alumni, state titles, rivalries and NIL rules."
           foot={best('hs', HS_QUESTIONS.length)}
@@ -49,16 +49,15 @@ export default function PlayScreen() {
           colors={['#17803f', '#0b3d1e']}
           onPress={() => router.push('/quiz/ig')}
         />
-        <SectionTitle>Games</SectionTitle>
         <PlayCard
-          emoji="🏈"
-          title="Gridline Arcade"
-          body="A retro-style mini football game. Pick any high school and lead it down the field."
-          foot={subscribed ? '▶ Play now' : '🔒 Gridline+ · $9.99/month'}
+          emoji="🏫"
+          title="Know your schools"
+          body="Mascots, cities and states of the 2026 ranked programs. New questions every time."
+          foot={best('sch', 8)}
           colors={['#ff4d1a', '#7a1a05']}
-          onPress={() => router.push(subscribed ? '/arcade' : '/paywall')}
+          onPress={() => router.push('/quiz/sch')}
         />
-        <Note>Quiz facts come from public sources. Arcade is an original game made for Gridline.</Note>
+        <Note>Quiz facts come from public sources and the High School On SI 2026 rankings.</Note>
       </ScrollView>
     </View>
   );

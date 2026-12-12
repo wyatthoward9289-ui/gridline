@@ -1,20 +1,43 @@
 import { BarlowCondensed_800ExtraBold_Italic, BarlowCondensed_900Black_Italic, useFonts } from '@expo-google-fonts/barlow-condensed';
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router/react-navigation';
-import { Stack } from 'expo-router';
+import { Stack, router } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Appearance, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { StoreProvider, useStore } from '@/lib/store';
-import { BRAND } from '@/lib/theme';
+import { applyAccent, BRAND, ThemeCtx, useScheme } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const RootStack = () => {
-  const { ready, onboarded } = useStore();
-  const scheme = useColorScheme();
+  const { ready, onboarded, appearance, accent } = useStore();
+  applyAccent(accent);
+  return (
+    <ThemeCtx.Provider value={{ appearance, accent }}>
+      <RootStackInner ready={ready} onboarded={onboarded} />
+    </ThemeCtx.Provider>
+  );
+};
+
+const RootStackInner = ({ ready, onboarded }: { ready: boolean; onboarded: boolean }) => {
+  const { appearance, accent } = useStore();
+  const scheme = useScheme();
+  useEffect(() => {
+    if (Platform.OS !== 'web') Appearance.setColorScheme(appearance === 'system' ? 'unspecified' : appearance);
+  }, [appearance]);
+  // Changing the accent rebuilds the screens with the new colors, then reopens Settings.
+  const lastAccent = useRef<string | null>(null);
+  useEffect(() => {
+    if (!ready) return;
+    const prev = lastAccent.current;
+    lastAccent.current = accent;
+    if (prev === null || prev === accent) return;
+    const t = setTimeout(() => router.push('/settings'), 50);
+    return () => clearTimeout(t);
+  }, [accent, ready]);
   const [fontsLoaded, fontError] = useFonts({ BarlowCondensed_900Black_Italic, BarlowCondensed_800ExtraBold_Italic });
   const loaded = ready && (fontsLoaded || !!fontError);
 
@@ -30,8 +53,8 @@ const RootStack = () => {
 
   return (
     <ThemeProvider value={theme}>
-      <StatusBar style="auto" />
-      <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerTintColor: BRAND.blue }}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <Stack key={accent} screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerTintColor: BRAND.blue }}>
         <Stack.Protected guard={onboarded}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
           <Stack.Screen name="school/[id]" options={{ headerTransparent: true, title: '', headerTintColor: '#fff' }} />
@@ -40,11 +63,11 @@ const RootStack = () => {
           <Stack.Screen name="news/[id]" options={{ title: 'News' }} />
           <Stack.Screen name="quiz/[kind]" options={{ title: 'Quiz' }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+          <Stack.Screen name="rankings" options={{ title: 'Rankings' }} />
+          <Stack.Screen name="compare" options={{ title: 'Compare' }} />
           <Stack.Screen name="comments/[id]" options={sheet} />
           <Stack.Screen name="notifications" options={sheet} />
           <Stack.Screen name="compose" options={{ presentation: 'modal', title: 'New clip' }} />
-          <Stack.Screen name="paywall" options={{ presentation: 'modal', headerShown: false }} />
-          <Stack.Screen name="arcade" options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }} />
         </Stack.Protected>
         <Stack.Protected guard={!onboarded}>
           <Stack.Screen name="onboarding" options={{ headerShown: false, animation: 'fade' }} />

@@ -3,6 +3,8 @@
 // (public sources: Wikipedia, local news, EA's Madden 27 ratings pages, Dec 2026).
 // Sample: current high school players, scores, posts, NIL deals and rankings order.
 
+import { buildRankedSchools } from './schools-ranked';
+
 export type StateCode = string;
 
 export type Alum = { name: string; pos: string; college: string; division?: 'D1' | 'D2' | 'D3' };
@@ -20,6 +22,10 @@ export type School = {
   collegeAlumni: Alum[];
   sources: { label: string; url: string }[];
   sample?: boolean;
+  kind?: 'Public' | 'Private';
+  ranks?: { key: string; scope: 'National' | 'State'; rank: number }[];
+  colorsGuess?: boolean;
+  alumniPending?: boolean;
 };
 
 const W = 'https://en.wikipedia.org/wiki/';
@@ -132,7 +138,12 @@ export const SCHOOLS: School[] = [
     sources: [],
   },
 ];
-export const schoolById = (id: string) => SCHOOLS.find((s) => s.id === id)!;
+for (const s of SCHOOLS) if (!s.sample) s.kind = s.id === 'md' || s.id === 'sta' ? 'Private' : 'Public';
+SCHOOLS.push(...buildRankedSchools(SCHOOLS));
+SCHOOLS.sort((a, b) => Number(!!a.sample) - Number(!!b.sample));
+const SCHOOL_MAP = new Map(SCHOOLS.map((s) => [s.id, s]));
+export const schoolById = (id: string) => SCHOOL_MAP.get(id)!;
+export const findSchool = (id: string) => SCHOOL_MAP.get(id);
 
 export const STATE_EMOJI: Record<string, string> = {
   TX: '🤠', FL: '🌴', CA: '🌊', GA: '🍑', AL: '🐘', LA: '⚜️', OH: '🌰', OK: '🌪️', AZ: '🌵', TN: '🎸',
@@ -143,7 +154,8 @@ export const STATE_EMOJI: Record<string, string> = {
 };
 export const STATE_NAME: Record<string, string> = {
   TX: 'Texas', FL: 'Florida', CA: 'California', GA: 'Georgia', AL: 'Alabama', LA: 'Louisiana',
-  OH: 'Ohio', OK: 'Oklahoma', AZ: 'Arizona', TN: 'Tennessee',
+  OH: 'Ohio', OK: 'Oklahoma', AZ: 'Arizona', TN: 'Tennessee', NV: 'Nevada', IN: 'Indiana',
+  NC: 'North Carolina', VA: 'Virginia', PA: 'Pennsylvania', KY: 'Kentucky', SC: 'South Carolina', MS: 'Mississippi',
 };
 export const stateLabel = (st: string) => `${STATE_EMOJI[st] ?? ''} ${st}`.trim();
 
@@ -222,8 +234,6 @@ export const GAMES: Game[] = [
 ];
 
 export const COMMITS: [string, string, string][] = [['p1', 'Texas', '2h ago'], ['p8', 'Oregon', 'Yesterday'], ['p3', 'USC', '2 days ago'], ['p4', 'Texas A&M', '4 days ago']];
-export const TEAM_RANK = ['sta', 'md', 'wl', 'al', 'sc', 'hp', 'lt', 'kt'];
-export const RANK_MOVES = [0, 1, -1, 2, 0, -2, 1, 0];
 
 export type NewsItem = { id: string; kicker: string; title: string; school: string; emoji: string; when: string; real?: boolean; body: string };
 export const NEWS: NewsItem[] = [

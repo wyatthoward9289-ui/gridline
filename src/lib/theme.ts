@@ -1,5 +1,7 @@
+import { createContext, useContext } from 'react';
 import { useColorScheme } from 'react-native';
 
+// BRAND holds the current accent colors. Settings can swap them (see ACCENTS).
 export const BRAND = {
   blue: '#1a3cff',
   blueDeep: '#0a1f9e',
@@ -8,7 +10,35 @@ export const BRAND = {
   gold: '#ffc233',
   green: '#17b26a',
   red: '#f0443a',
-} as const;
+};
+
+export type Accent = { id: string; name: string; blue: string; blueDeep: string; navy: string; orange: string };
+export const ACCENTS: Accent[] = [
+  { id: 'gridline', name: 'Gridline', blue: '#1a3cff', blueDeep: '#0a1f9e', navy: '#05081c', orange: '#ff4d1a' },
+  { id: 'burnt', name: 'Burnt Orange', blue: '#bf5700', blueDeep: '#7a3800', navy: '#1c1209', orange: '#3a4a57' },
+  { id: 'crimson', name: 'Crimson', blue: '#b3122e', blueDeep: '#6e0a1c', navy: '#14060a', orange: '#d4a017' },
+  { id: 'forest', name: 'Forest', blue: '#12804a', blueDeep: '#0a4d2c', navy: '#04140c', orange: '#f2b705' },
+  { id: 'purple', name: 'Purple Reign', blue: '#6a2bd9', blueDeep: '#3d1585', navy: '#0e0620', orange: '#ffb000' },
+  { id: 'midnight', name: 'Midnight Gold', blue: '#1d2a4d', blueDeep: '#0f1730', navy: '#05070f', orange: '#d9a400' },
+  { id: 'teal', name: 'Teal Wave', blue: '#0f8b8d', blueDeep: '#075456', navy: '#031516', orange: '#ff6b35' },
+];
+export const applyAccent = (id: string) => {
+  const a = ACCENTS.find((x) => x.id === id) ?? ACCENTS[0];
+  BRAND.blue = a.blue;
+  BRAND.blueDeep = a.blueDeep;
+  BRAND.navy = a.navy;
+  BRAND.orange = a.orange;
+};
+
+export type Appearance = 'system' | 'light' | 'dark';
+export const ThemeCtx = createContext<{ appearance: Appearance; accent: string }>({ appearance: 'system', accent: 'gridline' });
+
+export const useScheme = (): 'light' | 'dark' => {
+  const system = useColorScheme();
+  const { appearance } = useContext(ThemeCtx);
+  if (appearance !== 'system') return appearance;
+  return system === 'dark' ? 'dark' : 'light';
+};
 
 const light = {
   bg: '#f2f3f7',
@@ -29,7 +59,7 @@ const dark = {
 export type Palette = typeof light & typeof BRAND;
 
 export const usePalette = (): Palette => {
-  const scheme = useColorScheme();
+  const scheme = useScheme();
   return { ...(scheme === 'dark' ? dark : light), ...BRAND };
 };
 

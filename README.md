@@ -1,6 +1,6 @@
 # Gridline
 
-An all-in-one high school football app for iPhone: Clips (a video feed with comments), scores for the schools you follow, school and athlete search, recruiting, rankings, NIL, quizzes and the Gridline Arcade game.
+An all-in-one high school football app for iPhone: Clips (a video feed with comments), scores for the schools you follow, school and athlete search, recruiting, real 2026 state and national rankings, school compare, NIL, quizzes and custom color schemes.
 
 Built with [Expo](https://expo.dev) (SDK 58) and Expo Router.
 
@@ -26,17 +26,17 @@ Your phone and computer need to be on the same Wi-Fi. If they aren't, run `npx e
 | Folder | What it holds |
 | --- | --- |
 | `src/app/(tabs)` | The five tabs: Clips, Scores, Search, Recruiting, Play |
-| `src/app` | Welcome screens, school, player, game, news, comments, quiz, settings, paywall and arcade screens |
+| `src/app` | Welcome screens, school, player, game, news, comments, quiz, settings, rankings and compare screens |
 | `src/components` | Shared pieces: animated school shields, the logo, buttons, rows |
 | `src/data` | School facts, sample players, clips, games and quiz questions |
-| `src/lib` | App state (saved on the phone), colors, Gridline Safety filter, arcade game |
+| `src/lib` | App state (saved on the phone), colors, Gridline Safety filter |
 
 ## About the data
 
 - **Real:** school names, title history, notable alumni and Madden NFL 27 ratings, from public sources (Wikipedia, local news, EA's ratings pages).
 - **Sample:** current high school players (they're minors), scores, posts, NIL deals and ranking order.
 - School shields are generated badges in school colors, not official logos.
-- Gridline+ ($9.99/month) is a free test mode. Real subscriptions need Apple In-App Purchase.
+- Ranked schools (238, public and private) come from the High School On SI 2026 Top 25 lists for TX, FL, CA, GA, AL, LA, OK, AZ, OH plus the national Power 25 (`src/data/schools-ranked.ts`). Colors marked as placeholders until schools confirm them.
 
 ## Checks
 

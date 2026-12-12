@@ -28,7 +28,7 @@ export default function Compose() {
   const p = usePalette();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { addClip, profile, follows } = useStore();
+  const { addClip, profile, follows, homeState } = useStore();
   const [videoUri, setVideoUri] = useState<string | null>(null);
   const [caption, setCaption] = useState('');
   const [tag, setTag] = useState('Highlight');
@@ -95,7 +95,7 @@ export default function Compose() {
 
       <SectionTitle>School</SectionTitle>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
-        {SCHOOLS.map((x) => (
+        {SCHOOLS.filter((x) => x.id === profile.school || follows.includes(x.id) || x.state === homeState).map((x) => (
           <PressableScale key={x.id} onPress={() => setSchool(x.id)} style={[styles.school, { borderColor: school === x.id ? BRAND.orange : 'transparent' }]}>
             <SchoolShield school={x} size={44} animate={false} />
             <Text style={{ color: p.ink, fontSize: 11.5, fontWeight: '700' }} numberOfLines={1}>

@@ -204,13 +204,13 @@ export default function ClipsScreen() {
               accessibilityState={{ selected: feed === k }}
               style={{ minHeight: 40, justifyContent: 'center' }}>
               <Text style={[styles.feedTab, feed === k && styles.feedTabOn]}>{label}</Text>
-              {feed === k ? <View style={styles.feedBar} /> : null}
+              {feed === k ? <View style={[styles.feedBar, { backgroundColor: BRAND.orange }]} /> : null}
             </Pressable>
           ))}
         </ScrollView>
       </View>
 
-      <PressableScale onPress={() => router.push('/compose')} accessibilityLabel="Post a clip" style={[styles.fab, { top: insets.top + 98 }]}>
+      <PressableScale onPress={() => router.push('/compose')} accessibilityLabel="Post a clip" style={[styles.fab, { backgroundColor: BRAND.orange, top: insets.top + 98 }]}>
         <Icon name="plus" size={22} />
       </PressableScale>
     </View>
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
   overlay: { position: 'absolute', top: 0, left: 0, right: 0, paddingBottom: 6, experimental_backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0.55), transparent)' },
   feedTab: { color: 'rgba(255,255,255,0.65)', fontWeight: '800', fontSize: 16 },
   feedTabOn: { color: '#fff' },
-  feedBar: { position: 'absolute', bottom: 2, left: 0, right: 0, height: 3, borderRadius: 2, backgroundColor: BRAND.orange },
+  feedBar: { position: 'absolute', bottom: 2, left: 0, right: 0, height: 3, borderRadius: 2 },
   rail: { position: 'absolute', right: 10, alignItems: 'center', gap: 18 },
   railBtn: { alignItems: 'center', gap: 3, minWidth: 48 },
   railText: { color: '#fff', fontWeight: '800', fontSize: 12.5, textShadowColor: '#0008', textShadowRadius: 4 },
@@ -233,5 +233,5 @@ const styles = StyleSheet.create({
   news: { flexDirection: 'row', gap: 12, backgroundColor: '#11152a', borderRadius: 18, padding: 12, borderCurve: 'continuous' },
   newsArt: { width: 74, height: 74, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, padding: 30 },
-  fab: { position: 'absolute', right: 14, width: 44, height: 44, borderRadius: 22, backgroundColor: BRAND.orange, alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.35)' },
+  fab: { position: 'absolute', right: 14, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.35)' },
 });

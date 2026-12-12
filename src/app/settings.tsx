@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Platform, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,7 +8,7 @@ import { ONBOARD_STATES, ROLES, SCHOOLS, stateLabel } from '@/data';
 import { pickAvatar } from '@/lib/pick';
 import { isFlagged } from '@/lib/safety';
 import { useStore, type Toggles } from '@/lib/store';
-import { BRAND, usePalette } from '@/lib/theme';
+import { ACCENTS, BRAND, usePalette } from '@/lib/theme';
 
 const TOGGLES: [keyof Toggles, string, string][] = [
   ['scores', 'Score alerts', 'Final scores for teams you follow'],
@@ -26,10 +25,9 @@ const TOGGLES: [keyof Toggles, string, string][] = [
 
 export default function Settings() {
   const p = usePalette();
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const store = useStore();
-  const { profile, toggles, setToggle, update, subscribed, follows, toggleFollow, homeState } = store;
+  const { profile, toggles, setToggle, update, follows, toggleFollow, homeState } = store;
   const [name, setName] = useState(profile.name);
   const nameBad = isFlagged(name) || !name.trim();
 
@@ -55,7 +53,7 @@ export default function Settings() {
           }}
           accessibilityLabel="Change profile picture">
           <Avatar name={profile.name} uri={profile.avatarUri} size={104} />
-          <View style={styles.camera}>
+          <View style={[styles.camera, { backgroundColor: BRAND.orange }]}>
             <Text style={{ fontSize: 15 }}>📷</Text>
           </View>
         </PressableScale>
@@ -87,7 +85,7 @@ export default function Settings() {
         </View>
         <Text style={{ color: p.mute, fontWeight: '700', fontSize: 12 }}>MY SCHOOL</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-          {SCHOOLS.map((s) => (
+          {SCHOOLS.filter((s) => s.id === profile.school || s.state === homeState || follows.includes(s.id)).map((s) => (
             <PressableScale key={s.id} onPress={() => update({ profile: { ...profile, school: s.id } })} style={[styles.school, { borderColor: profile.school === s.id ? BRAND.orange : 'transparent' }]}>
               <SchoolShield school={s} size={38} animate={false} />
               <Text numberOfLines={1} style={{ color: p.ink, fontSize: 11, fontWeight: '700' }}>
@@ -122,6 +120,39 @@ export default function Settings() {
         })}
       </Card>
 
+      <SectionTitle>Color scheme</SectionTitle>
+      <Card style={{ marginHorizontal: 16, gap: 12 }}>
+        <View style={styles.wrapRow}>
+          {(
+            [
+              ['system', '📱 Match iPhone'],
+              ['light', '☀️ Light'],
+              ['dark', '🌙 Dark'],
+            ] as const
+          ).map(([k, label]) => (
+            <Chip key={k} small label={label} on={store.appearance === k} onPress={() => update({ appearance: k })} />
+          ))}
+        </View>
+        <Text style={{ color: p.mute, fontWeight: '700', fontSize: 12 }}>ACCENT COLORS</Text>
+        <View style={styles.wrapRow}>
+          {ACCENTS.map((a) => {
+            const on = store.accent === a.id;
+            return (
+              <PressableScale key={a.id} onPress={() => !on && update({ accent: a.id })} accessibilityLabel={`${a.name} colors`} accessibilityState={{ selected: on }} style={[styles.swatch, { borderColor: on ? p.ink : p.line }]}>
+                <View style={{ flexDirection: 'row' }}>
+                  <View style={[styles.swatchHalf, { backgroundColor: a.blue, borderTopLeftRadius: 10, borderBottomLeftRadius: 10 }]} />
+                  <View style={[styles.swatchHalf, { backgroundColor: a.orange, borderTopRightRadius: 10, borderBottomRightRadius: 10 }]} />
+                </View>
+                <Text style={{ color: p.ink, fontSize: 11.5, fontWeight: on ? '900' : '600' }} numberOfLines={1}>
+                  {on ? '✓ ' : ''}
+                  {a.name}
+                </Text>
+              </PressableScale>
+            );
+          })}
+        </View>
+      </Card>
+
       <SectionTitle>Notifications and privacy</SectionTitle>
       <Card style={{ marginHorizontal: 16, paddingVertical: 4 }}>
         {TOGGLES.map(([k, title, sub], i) => (
@@ -133,16 +164,6 @@ export default function Settings() {
             <Switch value={toggles[k]} onValueChange={(v) => setToggle(k, v)} trackColor={{ true: BRAND.blue }} accessibilityLabel={title} />
           </View>
         ))}
-      </Card>
-
-      <SectionTitle>Gridline+</SectionTitle>
-      <Card style={{ marginHorizontal: 16, gap: 10 }}>
-        <Text style={{ color: p.ink, fontWeight: '800', fontSize: 16 }}>{subscribed ? '✓ Gridline+ is on (test mode)' : 'Unlock Gridline Arcade for $9.99/month'}</Text>
-        {subscribed ? (
-          <Button label="Cancel Gridline+" kind="ghost" onPress={() => confirm('Cancel Gridline+?', 'You will lose access to Gridline Arcade.', () => update({ subscribed: false }))} />
-        ) : (
-          <Button label="See Gridline+" kind="orange" onPress={() => router.push('/paywall')} />
-        )}
       </Card>
 
       <SectionTitle>Account</SectionTitle>
@@ -167,7 +188,10 @@ export default function Settings() {
 }
 
 const styles = StyleSheet.create({
-  camera: { position: 'absolute', right: 0, bottom: 0, width: 34, height: 34, borderRadius: 17, backgroundColor: BRAND.orange, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#fff' },
+  wrapRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  swatch: { width: 96, alignItems: 'center', gap: 6, padding: 6, borderRadius: 14, borderWidth: 2 },
+  swatchHalf: { width: 40, height: 28 },
+  camera: { position: 'absolute', right: 0, bottom: 0, width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#fff' },
   input: { minHeight: 48, borderRadius: 12, paddingHorizontal: 12, fontSize: 16, borderWidth: 1.5 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   school: { alignItems: 'center', width: 70, gap: 4, padding: 5, borderRadius: 12, borderWidth: 2 },

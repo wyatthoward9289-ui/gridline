@@ -160,7 +160,7 @@ export const TabHeader = ({ title, dark }: { title: string; dark?: boolean }) =>
       </Display>
       <Pressable onPress={() => router.push('/notifications')} accessibilityLabel="Notifications" hitSlop={8} style={[s.iconBtn, { backgroundColor: dark ? 'rgba(255,255,255,0.14)' : p.card }]}>
         <Icon name="bell.fill" size={18} color={ink} />
-        <View style={s.dot} />
+        <View style={[s.dot, { backgroundColor: BRAND.orange }]} />
       </Pressable>
       <Pressable accessibilityLabel="Settings and profile" hitSlop={8} onPress={() => router.push('/settings')}>
         <Avatar name={profile.name} uri={profile.avatarUri} size={36} />
@@ -179,6 +179,6 @@ export const s = StyleSheet.create({
   segItem: { flex: 1, minHeight: 40, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingBottom: 8 },
   iconBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-  dot: { position: 'absolute', top: 7, right: 8, width: 8, height: 8, borderRadius: 4, backgroundColor: BRAND.orange },
+  dot: { position: 'absolute', top: 7, right: 8, width: 8, height: 8, borderRadius: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 });

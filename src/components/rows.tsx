@@ -7,22 +7,33 @@ import { schoolById, stateLabel, type Player, type School } from '@/data';
 import { useStore } from '@/lib/store';
 import { BRAND, usePalette } from '@/lib/theme';
 
-export const SchoolRow = ({ school }: { school: School }) => {
+const rankLine = (school: School) => {
+  const nat = school.ranks?.find((r) => r.scope === 'National');
+  const st = school.ranks?.find((r) => r.scope === 'State');
+  if (nat) return `No. ${nat.rank} nationally`;
+  if (st) return `No. ${st.rank} in ${school.state}`;
+  return school.gameAlumni.length ? `${school.gameAlumni.length} in Madden 27` : school.kind ?? '';
+};
+
+export const SchoolRow = ({ school, rank, animate = true }: { school: School; rank?: number; animate?: boolean }) => {
   const p = usePalette();
   const router = useRouter();
   const { follows } = useStore();
   return (
     <PressableScale onPress={() => router.push(`/school/${school.id}`)} style={[styles.row, { borderBottomColor: p.line }]} accessibilityLabel={`${school.name} ${school.mascot}`}>
-      <SchoolShield school={school} size={46} />
+      {rank ? <Text style={[styles.rank, { color: p.ink }]}>{rank}</Text> : null}
+      <SchoolShield school={school} size={46} animate={animate} />
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Text style={[styles.title, { color: p.ink }]} numberOfLines={1}>
             {school.name} {school.mascot}
           </Text>
+          {school.kind === 'Private' ? <Pill label="PRIVATE" color={p.mute} /> : null}
           {school.sample ? <SamplePill /> : null}
         </View>
-        <Text style={{ color: p.mute, fontSize: 13 }}>
-          {school.city}, {stateLabel(school.state)} · {school.gameAlumni.length} in Madden 27
+        <Text style={{ color: p.mute, fontSize: 13 }} numberOfLines={1}>
+          {school.city}, {stateLabel(school.state)}
+          {rankLine(school) ? ` · ${rankLine(school)}` : ''}
         </Text>
       </View>
       {follows.includes(school.id) ? <Pill label="FOLLOWING" color={BRAND.blue} /> : null}

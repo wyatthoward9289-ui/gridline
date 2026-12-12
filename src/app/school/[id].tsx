@@ -8,7 +8,8 @@ import { FieldArt } from '@/components/field-art';
 import { PlayerRow } from '@/components/rows';
 import { SchoolShield } from '@/components/school-shield';
 import { Card, CollegeBadge, Display, Note, Pill, PressableScale, SamplePill, SectionTitle } from '@/components/ui';
-import { PLAYERS, SCHOOLS, stateLabel } from '@/data';
+import { findSchool, PLAYERS, STATE_NAME, stateLabel } from '@/data';
+import { rankSource } from '@/data/schools-ranked';
 import { useStore } from '@/lib/store';
 import { BRAND, usePalette } from '@/lib/theme';
 
@@ -18,7 +19,7 @@ export default function SchoolScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { follows, toggleFollow, clips } = useStore();
-  const school = SCHOOLS.find((s) => s.id === id);
+  const school = findSchool(id);
 
   if (!school) {
     return (
@@ -28,6 +29,7 @@ export default function SchoolScreen() {
     );
   }
   const following = follows.includes(school.id);
+  const stateRank = school.ranks?.find((r) => r.scope === 'State');
   const roster = PLAYERS.filter((pl) => pl.school === school.id);
   const schoolClips = clips.filter((c) => c.school === school.id);
 
@@ -41,16 +43,18 @@ export default function SchoolScreen() {
           </Display>
         </View>
         <Text style={styles.heroSub}>
-          {school.mascot} · {school.city}, {stateLabel(school.state)}
+          {school.mascot ? `${school.mascot} · ` : ''}
+          {school.city}, {stateLabel(school.state)}
+          {school.kind ? ` · ${school.kind}` : ''}
         </Text>
         {school.sample ? <SamplePill /> : null}
         <View style={styles.stats}>
           <View style={styles.stat}>
-            <Text style={styles.statNum}>{school.titlesShort}</Text>
-            <Text style={styles.statLabel}>Titles</Text>
+            <Text style={styles.statNum}>{stateRank ? `#${stateRank.rank}` : school.titlesShort}</Text>
+            <Text style={styles.statLabel}>{stateRank ? `In ${STATE_NAME[school.state] ?? school.state}` : 'Titles'}</Text>
           </View>
           <View style={styles.stat}>
-            <Text style={styles.statNum}>{school.gameAlumni.length}</Text>
+            <Text style={styles.statNum}>{school.alumniPending && !school.gameAlumni.length ? '?' : school.gameAlumni.length}</Text>
             <Text style={styles.statLabel}>In Madden 27</Text>
           </View>
           <View style={styles.stat}>
@@ -66,6 +70,35 @@ export default function SchoolScreen() {
         </PressableScale>
         <Text style={{ color: '#ffffffb3', fontSize: 13, textAlign: 'center' }}>{school.titles}</Text>
       </LinearGradient>
+
+      {school.ranks?.length ? (
+        <>
+          <SectionTitle>2026 rankings</SectionTitle>
+          <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16 }}>
+            {school.ranks.map((r) => {
+              const src = rankSource(r.key);
+              return (
+                <PressableScale key={r.key} onPress={() => router.push(`/rankings?list=${r.key}`)} style={{ flex: 1 }} accessibilityLabel={`See the ${src.label}`}>
+                  <Card style={{ gap: 2 }}>
+                    <Text style={{ color: BRAND.orange, fontWeight: '900', fontSize: 12 }}>{r.scope === 'National' ? '🇺🇸 NATIONAL' : `${stateLabel(r.key)} STATE`}</Text>
+                    <Display size={34}>#{r.rank}</Display>
+                    <Text style={{ color: p.mute, fontSize: 12 }}>{src.date} · See list ›</Text>
+                  </Card>
+                </PressableScale>
+              );
+            })}
+          </View>
+        </>
+      ) : null}
+      {!school.sample ? (
+        <PressableScale onPress={() => router.push(`/compare?a=${school.id}`)} style={{ marginHorizontal: 16, marginTop: 12 }} accessibilityLabel="Compare with another school">
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Text style={{ fontSize: 22 }}>⚖️</Text>
+            <Text style={{ color: p.ink, fontWeight: '800', flex: 1 }}>Compare {school.name} with another school</Text>
+            <Text style={{ color: p.mute, fontSize: 20 }}>›</Text>
+          </Card>
+        </PressableScale>
+      ) : null}
 
       <SectionTitle>Alumnis Featured in Video Games</SectionTitle>
       {school.gameAlumni.length ? (
@@ -85,6 +118,12 @@ export default function SchoolScreen() {
             </LinearGradient>
           ))}
         </ScrollView>
+      ) : school.alumniPending ? (
+        <Card style={{ marginHorizontal: 16, alignItems: 'center', gap: 6, paddingVertical: 22 }}>
+          <Text style={{ fontSize: 40 }}>🔎</Text>
+          <Display size={22}>Checking the roster</Display>
+          <Text style={{ color: p.mute, textAlign: 'center' }}>We haven&apos;t matched {school.name} alumni to Madden 27 and College Football 27 yet.</Text>
+        </Card>
       ) : (
         <Card style={{ marginHorizontal: 16, alignItems: 'center', gap: 6, paddingVertical: 22 }}>
           <Text style={{ fontSize: 40 }}>🎮</Text>
@@ -95,6 +134,11 @@ export default function SchoolScreen() {
 
       <SectionTitle>Players in College Programs</SectionTitle>
       <Card style={{ marginHorizontal: 16, paddingVertical: 4 }}>
+        {school.collegeAlumni.length === 0 ? (
+          <Text style={{ color: p.mute, paddingVertical: 12, lineHeight: 20 }}>
+            No alumni added yet. Former {school.name} players will be able to add their college program when accounts launch.
+          </Text>
+        ) : null}
         {school.collegeAlumni.map((a, i) => (
           <View key={a.name} style={[styles.alumRow, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: p.line }]}>
             <CollegeBadge college={a.college} size={34} />
@@ -142,7 +186,8 @@ export default function SchoolScreen() {
               {s.label}{' '}
             </Text>
           ))}
-          and EA&apos;s Madden NFL 27 ratings. The shield is a generated badge in school colors, not the official logo.
+          {school.alumniPending ? '' : "and EA's Madden NFL 27 ratings. "}The shield is a generated badge
+          {school.colorsGuess ? ' in placeholder colors until the school confirms theirs' : ' in school colors'}, not the official logo.
         </Note>
       ) : (
         <Note>Mesquite Flats is a made-up school.</Note>

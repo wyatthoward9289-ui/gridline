@@ -1,6 +1,8 @@
 // Quiz questions. "hs" facts come from the same public sources as the school data.
 // "ig" questions are drawn as play diagrams (see components/play-diagram.tsx).
 
+import { SCHOOLS, STATE_NAME, type School } from './index';
+
 export type Diagram = {
   offense: [number, number][];
   defense?: [number, number][];
@@ -22,6 +24,14 @@ export const HS_QUESTIONS: Question[] = [
   { q: 'Andy Dalton played high school football at…', options: ['Katy', 'Lake Travis', 'Allen', 'Westlake'], answer: 0 },
   { q: 'How many Florida state titles does St. Thomas Aquinas have?', options: ['18', '8', '12', '25'], answer: 0 },
   { q: 'Drew Brees, Nick Foles and Sam Ehlinger all went to…', options: ['Westlake', 'Lake Travis', 'Highland Park', 'Southlake Carroll'], answer: 0 },
+  { q: 'Tom Brady played high school football at…', options: ['Serra (San Mateo, CA)', 'De La Salle', 'Mater Dei', 'St. John Bosco'], answer: 0 },
+  { q: 'Trevor Lawrence is an alum of which Georgia school?', options: ['Cartersville', 'Buford', 'Valdosta', 'Gainesville'], answer: 0 },
+  { q: 'Deshaun Watson went to high school at…', options: ['Gainesville (GA)', 'Cartersville', 'Carrollton', 'Lowndes'], answer: 0 },
+  { q: 'Dan Marino went to which Pittsburgh school?', options: ['Central Catholic', 'Trinity', 'St. Edward', 'Elder'], answer: 0 },
+  { q: 'Maurice Jones-Drew played for which California power?', options: ['De La Salle', 'Mater Dei', 'Serra', 'Bishop Amat'], answer: 0 },
+  { q: 'Ed Reed played high school football at…', options: ['Destrehan', 'Edna Karr', 'Jesuit', 'Ruston'], answer: 0 },
+  { q: 'Who was No. 1 in the High School On SI national rankings on Dec 7, 2026?', options: ['Buford', 'IMG Academy', 'Allen', 'Columbus (Miami)'], answer: 0 },
+  { q: 'Glenville in Cleveland has one of the strangest mascots. What is it?', options: ['Tarblooders', 'Thundering Herd', 'Red Elephants', 'Black Diamonds'], answer: 0 },
 ];
 
 const OL: [number, number][] = [[120, 140], [135, 140], [150, 140], [165, 140], [180, 140]];
@@ -48,8 +58,30 @@ export const shuffle = <T,>(a: T[]): T[] => {
   return b;
 };
 
-export const buildQuiz = (kind: 'hs' | 'ig', count = 8): Question[] =>
-  shuffle(kind === 'hs' ? HS_QUESTIONS : IG_QUESTIONS)
+// "sch" questions are made fresh each time from the ranked schools list.
+const schoolQuestions = (): Question[] => {
+  const real = SCHOOLS.filter((s) => !s.sample && s.mascot);
+  const pick = (n: number, not: (s: School) => boolean) => shuffle(real.filter(not)).slice(0, n);
+  return shuffle(real)
+    .slice(0, 12)
+    .map((s, n) => {
+      if (n % 3 === 0) {
+        const wrong = [...new Set(pick(20, (x) => x.mascot !== s.mascot).map((x) => x.mascot))].slice(0, 3);
+        return { q: `What is the mascot of ${s.name} (${s.city}, ${s.state})?`, options: [s.mascot, ...wrong], answer: 0 };
+      }
+      if (n % 3 === 1) {
+        const wrong = [...new Set(pick(20, (x) => x.state !== s.state).map((x) => STATE_NAME[x.state] ?? x.state))].slice(0, 3);
+        return { q: `Which state is ${s.name} ${s.mascot} in?`, options: [STATE_NAME[s.state] ?? s.state, ...wrong], answer: 0 };
+      }
+      const wrong = pick(3, (x) => x.city !== s.city && x.state === s.state).map((x) => x.city);
+      while (wrong.length < 3) wrong.push(['Springfield', 'Riverside', 'Franklin'][wrong.length]);
+      return { q: `Which city is home to the ${s.name} ${s.mascot}?`, options: [s.city, ...wrong], answer: 0 };
+    });
+};
+
+export type QuizKind = 'hs' | 'ig' | 'sch';
+export const buildQuiz = (kind: QuizKind, count = 8): Question[] =>
+  shuffle(kind === 'hs' ? HS_QUESTIONS : kind === 'ig' ? IG_QUESTIONS : schoolQuestions())
     .slice(0, count)
     .map((q) => {
       const order = shuffle(q.options.map((_, i) => i));

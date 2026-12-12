@@ -16,7 +16,7 @@ import { BRAND } from '@/lib/theme';
 const STEPS = ['Welcome', 'Interests', 'Schools', 'Settings', 'Account'];
 
 const OChip = ({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) => (
-  <PressableScale onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} style={[styles.chip, on && styles.chipOn]}>
+  <PressableScale onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} style={[styles.chip, on && { backgroundColor: BRAND.orange, borderColor: BRAND.orange }]}>
     <Text style={{ color: '#fff', fontWeight: '800', fontSize: 15 }}>{label}</Text>
   </PressableScale>
 );
@@ -211,7 +211,6 @@ const styles = StyleSheet.create({
   sub: { color: '#ffffffcc', fontSize: 16, lineHeight: 22 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   chip: { minHeight: 46, paddingHorizontal: 16, borderRadius: 999, backgroundColor: '#ffffff1a', borderWidth: 2, borderColor: '#ffffff33', alignItems: 'center', justifyContent: 'center' },
-  chipOn: { backgroundColor: BRAND.orange, borderColor: BRAND.orange },
   schoolRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 18, backgroundColor: '#ffffff14', borderWidth: 2, borderColor: 'transparent' },
   followPill: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#ffffff26' },
   input: { minHeight: 52, borderRadius: 14, backgroundColor: '#ffffff1a', color: '#fff', fontSize: 17, paddingHorizontal: 14, borderWidth: 2, borderColor: 'transparent' },

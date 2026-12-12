@@ -6,13 +6,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PlayDiagram } from '@/components/play-diagram';
 import { Button, Display, PressableScale, tap } from '@/components/ui';
-import { buildQuiz } from '@/data/quizzes';
+import { buildQuiz, type QuizKind } from '@/data/quizzes';
 import { useStore } from '@/lib/store';
 import { BRAND, usePalette } from '@/lib/theme';
 
 export default function QuizScreen() {
   const { kind: raw } = useLocalSearchParams<{ kind: string }>();
-  const kind = raw === 'ig' ? 'ig' : 'hs';
+  const kind: QuizKind = raw === 'ig' ? 'ig' : raw === 'sch' ? 'sch' : 'hs';
   const p = usePalette();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -48,7 +48,7 @@ export default function QuizScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: p.bg }} contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 30, gap: 14 }} contentInsetAdjustmentBehavior="automatic">
-      <Stack.Screen options={{ title: kind === 'hs' ? 'HS football knowledge' : 'In-game knowledge' }} />
+      <Stack.Screen options={{ title: kind === 'hs' ? 'HS football knowledge' : kind === 'sch' ? 'Know your schools' : 'In-game knowledge' }} />
       {done ? (
         <Animated.View entering={FadeIn} style={{ alignItems: 'center', gap: 12, paddingTop: 30 }}>
           <Text style={{ fontSize: 64 }}>{score >= questions.length - 1 ? '🏆' : score >= questions.length / 2 ? '🔥' : '📚'}</Text>

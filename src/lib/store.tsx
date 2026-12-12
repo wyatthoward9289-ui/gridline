@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
+import type { Appearance } from '@/lib/theme';
 import { CLIPS, GAMES, type Clip, type Comment, type Game } from '@/data';
 
 export type Toggles = {
@@ -18,10 +19,11 @@ type Persisted = {
   homeState: string;
   toggles: Toggles;
   scout: Record<string, ScoutNote>;
-  subscribed: boolean;
   quizBest: Record<string, number>;
   picks: Record<string, 'home' | 'away'>;
   liked: Record<string, boolean>;
+  appearance: Appearance;
+  accent: string;
 };
 
 const DEFAULTS: Persisted = {
@@ -32,10 +34,11 @@ const DEFAULTS: Persisted = {
   homeState: 'TX',
   toggles: { scores: true, live: true, commits: true, school: true, priv: false, dm: true, parent: false, filter: true, autoplay: true, dataSaver: false },
   scout: {},
-  subscribed: false,
   quizBest: {},
   picks: {},
   liked: {},
+  appearance: 'system',
+  accent: 'gridline',
 };
 const KEY = 'gridline.v1';
 

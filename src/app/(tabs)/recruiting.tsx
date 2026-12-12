@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PlayerRow } from '@/components/rows';
+import { PlayerRow, SchoolRow } from '@/components/rows';
 import { SchoolShield } from '@/components/school-shield';
 import { Card, CollegeBadge, Note, Pill, PressableScale, SectionTitle, Segmented, TabHeader } from '@/components/ui';
-import { COMMITS, NIL_DEALS, PLAYERS, playerById, RANK_MOVES, schoolById, stateLabel, TEAM_RANK } from '@/data';
+import { COMMITS, NIL_DEALS, PLAYERS, playerById, schoolById, SCHOOLS, stateLabel } from '@/data';
+import { RANK_SOURCES, stateRankings } from '@/data/schools-ranked';
 import { useStore } from '@/lib/store';
 import { BRAND, usePalette } from '@/lib/theme';
 
@@ -20,6 +21,7 @@ export default function RecruitingScreen() {
   const [mode, setMode] = useState<Mode>('recruiting');
   const ranked = [...PLAYERS].sort((a, b) => b.rating - a.rating);
   const boardIds = Object.keys(scout);
+  const national = stateRankings(SCHOOLS, 'US');
 
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>
@@ -86,27 +88,30 @@ export default function RecruitingScreen() {
           </>
         ) : mode === 'rankings' ? (
           <>
-            <SectionTitle>Team rankings</SectionTitle>
-            {TEAM_RANK.map((id, i) => {
-              const s = schoolById(id);
-              const mv = RANK_MOVES[i];
-              return (
-                <PressableScale key={id} onPress={() => router.push(`/school/${id}`)} style={[styles.rankRow, { borderBottomColor: p.line }]}>
-                  <Text style={[styles.rankNum, { color: p.ink }]}>{i + 1}</Text>
-                  <SchoolShield school={s} size={40} animate={false} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ color: p.ink, fontWeight: '800', fontSize: 16 }}>{s.name}</Text>
-                    <Text style={{ color: p.mute, fontSize: 13 }}>
-                      {s.city}, {stateLabel(s.state)}
-                    </Text>
-                  </View>
-                  <Text style={{ fontWeight: '900', color: mv > 0 ? BRAND.green : mv < 0 ? BRAND.red : p.mute }}>
-                    {mv > 0 ? `▲ ${mv}` : mv < 0 ? `▼ ${-mv}` : '–'}
-                  </Text>
-                </PressableScale>
-              );
-            })}
-            <Note>Ranking order is a sample. The full app will rank teams with a formula based on results and strength of schedule.</Note>
+            <SectionTitle right={<Text onPress={() => router.push('/rankings?list=US')} style={{ color: BRAND.blue, fontWeight: '800' }}>See all ›</Text>}>National Top 25</SectionTitle>
+            {national.slice(0, 10).map((s, i) => (
+              <SchoolRow key={s.id} school={s} rank={i + 1} animate={false} />
+            ))}
+            <SectionTitle>State Top 25s</SectionTitle>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16 }}>
+              {RANK_SOURCES.filter((r) => r.scope === 'State').map((r) => {
+                const top = stateRankings(SCHOOLS, r.key)[0];
+                return (
+                  <PressableScale key={r.key} onPress={() => router.push(`/rankings?list=${r.key}`)} style={{ width: '48%' }}>
+                    <Card style={{ gap: 6 }}>
+                      <Text style={{ color: p.ink, fontWeight: '900', fontSize: 15 }}>{stateLabel(r.key)}</Text>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                        <SchoolShield school={top} size={26} animate={false} />
+                        <Text style={{ color: p.mute, fontSize: 12.5, flex: 1 }} numberOfLines={1}>
+                          #1 {top.name}
+                        </Text>
+                      </View>
+                    </Card>
+                  </PressableScale>
+                );
+              })}
+            </View>
+            <Note>Real 2026 rankings from High School On SI. Tap a state to see its full Top 25.</Note>
           </>
         ) : (
           <>
