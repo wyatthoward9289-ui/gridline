@@ -1,3 +1,4 @@
+import { HIGHLIGHTS } from './highlights';
 // Gridline data.
 // Real: school names, cities, title history, notable alumni and Madden NFL 27 ratings
 // (public sources: Wikipedia, local news, EA's Madden 27 ratings pages, Dec 2026).
@@ -200,7 +201,14 @@ export type Comment = { id: string; user: string; text: string; hidden?: boolean
 export type Clip = {
   id: string; user: string; school: string; tag: string; num: string; caption: string; likes: number;
   comments: Comment[]; sound: string; verified?: boolean; sample?: boolean; videoUri?: string; playerId?: string; mine?: boolean;
+  yt?: string; date?: string; len?: string; // real YouTube highlight
 };
+// Real highlight videos as feed clips (see highlights.ts).
+export const REAL_CLIPS: Clip[] = HIGHLIGHTS.map((h) => ({
+  id: `yt-${h.yt}`, user: h.channel, school: h.schools[0], tag: 'Highlight', num: '', caption: h.title, likes: 0, comments: [],
+  sound: `${h.channel} · YouTube`, yt: h.yt, date: h.date, len: h.len,
+}));
+
 export const CLIPS: Clip[] = [
   { id: 'c1', user: 'txhsfb.edits', school: 'wl', tag: 'Edit', num: '9', caption: 'Westlake alumni QB room: Brees, Foles, Ehlinger, Klubnik. Name a better one.', likes: 9034, sound: 'Original audio · txhsfb.edits',
     comments: [{ id: 'k1', user: 'chaps4life', text: 'No school comes close' }, { id: 'k2', user: 'lt_cavs', text: 'Lake Travis has Baker tho' }, { id: 'k3', user: 'troll_acct', text: '[removed: flagged language]', hidden: true }] },

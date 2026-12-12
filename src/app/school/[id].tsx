@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ClipThumb } from '@/components/clip-thumb';
 import { TeamArt } from '@/components/team-art';
 import { PlayerRow } from '@/components/rows';
 import { SchoolShield } from '@/components/school-shield';
@@ -222,7 +223,7 @@ export default function SchoolScreen() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
             {schoolClips.map((c) => (
               <PressableScale key={c.id} onPress={() => router.push(`/comments/${c.id}`)} style={styles.thumb}>
-                <TeamArt school={school} big={`#${c.num}`} variant="compact" />
+                <ClipThumb clip={c} school={school} />
                 <Text style={styles.thumbText} numberOfLines={2}>
                   {c.caption}
                 </Text>

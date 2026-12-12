@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ClipThumb } from '@/components/clip-thumb';
 import { TeamArt } from '@/components/team-art';
 import { SchoolShield } from '@/components/school-shield';
 import { Card, Chip, CollegeBadge, Display, Note, Pill, PressableScale, SamplePill, SectionTitle, Segmented, Stars } from '@/components/ui';
@@ -84,7 +85,7 @@ export default function PlayerScreen() {
             {myClips.map((c) => (
               <View key={c.id} style={styles.tileWrap}>
               <PressableScale onPress={() => router.push(`/comments/${c.id}`)} outerStyle={{ width: '100%' }} style={styles.tile} accessibilityLabel={c.caption}>
-                <TeamArt school={school} big={`#${c.num}`} variant="compact" />
+                <ClipThumb clip={c} school={school} />
                 <View style={{ padding: 8 }}>
                   <Pill label={c.tag.toUpperCase()} color={BRAND.orange} solid />
                   <Text style={{ color: '#fff', fontWeight: '800', fontSize: 12, marginTop: 4 }}>♥ {formatCount(c.likes)}</Text>

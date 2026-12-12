@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/icon';
 import { SchoolRow } from '@/components/rows';
 import { SchoolShield } from '@/components/school-shield';
+import { ClipThumb } from '@/components/clip-thumb';
 import { TeamArt } from '@/components/team-art';
 import { Card, Hud, PressableScale, SectionTitle, TabHeader } from '@/components/ui';
 import { NEWS, PLAYERS, schoolById, SCHOOLS, STATE_NAME } from '@/data';
@@ -118,7 +119,11 @@ export default function HomeScreen() {
   const { profile, follows, clips, homeState } = useStore();
   const national = stateRankings(SCHOOLS, 'H300').slice(0, 5);
   const homeList = stateRankings(SCHOOLS, homeState).slice(0, 5);
-  const topClips = [...clips].sort((a, b) => b.likes - a.likes).slice(0, 6);
+  // Newest real highlights, teams you follow first.
+  const topClips = clips
+    .filter((c) => c.yt)
+    .sort((a, b) => Number(follows.includes(b.school)) - Number(follows.includes(a.school)) || (b.date ?? '').localeCompare(a.date ?? ''))
+    .slice(0, 8);
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Friday night lights';
 
@@ -162,21 +167,23 @@ export default function HomeScreen() {
           {follows.length === 0 ? <Text style={{ color: p.mute, paddingVertical: 20 }}>Follow schools to see them here.</Text> : null}
         </ScrollView>
 
-        <SectionTitle kicker="Trending" right={<Text onPress={() => router.push('/clips')} style={{ color: BRAND.blue, fontWeight: '800' }}>Watch</Text>}>
-          Top clips
+        <SectionTitle kicker="Real game film" right={<Text onPress={() => router.push('/clips')} style={{ color: BRAND.blue, fontWeight: '800' }}>Watch</Text>}>
+          Latest highlights
         </SectionTitle>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
           {topClips.map((c) => {
             const s = schoolById(c.school);
             return (
               <PressableScale key={c.id} onPress={() => router.push(`/comments/${c.id}`)} style={styles.clip} accessibilityLabel={c.caption}>
-                <TeamArt school={s} big={`#${c.num}`} variant="compact" />
+                <ClipThumb clip={c} school={s} />
                 <View style={{ padding: 10, gap: 4 }}>
                   <Hud color="#fff">{c.tag}</Hud>
                   <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13 }} numberOfLines={2}>
                     {c.caption}
                   </Text>
-                  <Text style={{ color: '#ffffffaa', fontSize: 12, fontWeight: '700' }}>♥ {formatCount(c.likes)}</Text>
+                  <Text style={{ color: '#ffffffaa', fontSize: 12, fontWeight: '700' }} numberOfLines={1}>
+                    {c.yt ? c.user : `♥ ${formatCount(c.likes)}`}
+                  </Text>
                 </View>
               </PressableScale>
             );

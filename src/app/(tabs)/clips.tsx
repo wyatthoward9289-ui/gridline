@@ -5,7 +5,13 @@ import { FlatList, Pressable, ScrollView, Share, StyleSheet, Text, View } from '
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Image } from 'expo-image';
+import * as WebBrowser from 'expo-web-browser';
+
 import { TeamArt } from '@/components/team-art';
+import { YouTubePlayer } from '@/components/youtube-player';
+import { ytThumb, ytWatch } from '@/data/highlights';
+import { fmtShort } from '@/data/recruiting-info';
 import { Icon } from '@/components/icon';
 import { SchoolShield } from '@/components/school-shield';
 import { Display, GlyphTile, Pill, PressableScale, TabHeader, tap } from '@/components/ui';
@@ -49,8 +55,20 @@ const ClipCard = memo(function ClipCard({ clip, height, active, bottomPad }: { c
   const author = clip.mine ? profile.name : clip.user;
   return (
     <View style={{ height, backgroundColor: '#000' }}>
-      {clip.videoUri && !toggles.dataSaver ? <ClipVideo uri={clip.videoUri} active={active && toggles.autoplay} /> : <TeamArt school={school} big={`#${clip.num}`} tag={`${clip.tag.toUpperCase()} // ${school.name.toUpperCase()}`} animate={active} seed={clip.id.length + clip.num.length} />}
+      {clip.yt ? (
+        <Image source={{ uri: ytThumb(clip.yt) }} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={40} />
+      ) : clip.videoUri && !toggles.dataSaver ? (
+        <ClipVideo uri={clip.videoUri} active={active && toggles.autoplay} />
+      ) : (
+        <TeamArt school={school} big={`#${clip.num}`} tag={`${clip.tag.toUpperCase()} // ${school.name.toUpperCase()}`} animate={active} seed={clip.id.length + clip.num.length} />
+      )}
+      {clip.yt ? <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.45)' }]} /> : null}
       <Pressable style={StyleSheet.absoluteFill} onPress={onSurfacePress} accessibilityLabel="Double tap to like" />
+      {clip.yt ? (
+        <View style={[styles.ytWrap, { top: height * 0.28 }]}>
+          <YouTubePlayer id={clip.yt} active={active} />
+        </View>
+      ) : null}
       <Animated.View pointerEvents="none" style={[styles.bigHeart, heartStyle]}>
         <Text style={{ fontSize: 110 }}>❤️</Text>
       </Animated.View>
@@ -84,17 +102,24 @@ const ClipCard = memo(function ClipCard({ clip, height, active, bottomPad }: { c
           <Text style={styles.user}>{author}</Text>
           {clip.verified ? <Icon name="checkmark.seal.fill" size={16} color="#5aa0ff" /> : null}
         </Pressable>
-        <View style={{ flexDirection: 'row', gap: 6, marginTop: 6 }}>
+        <View style={{ flexDirection: 'row', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
           <Pill label={clip.tag.toUpperCase()} color={BRAND.orange} solid />
+          {clip.yt ? <Pill label={`${clip.date ? fmtShort(clip.date).toUpperCase() : ''}${clip.len ? ` · ${clip.len}` : ''}`} color="#ffffff" /> : null}
           <Pill label={`${school.name.toUpperCase()}`} color="#ffffff" />
           {clip.sample ? <Pill label="SAMPLE" color="#c9ccd8" /> : null}
         </View>
         <Text style={styles.caption} numberOfLines={3}>
           {clip.caption}
         </Text>
-        <Text style={styles.sound} numberOfLines={1}>
-          ♪ {clip.sound}
-        </Text>
+        {clip.yt ? (
+          <Text onPress={() => WebBrowser.openBrowserAsync(ytWatch(clip.yt!)).catch(() => {})} style={[styles.sound, { textDecorationLine: 'underline' }]} numberOfLines={1}>
+            ▶ Watch on YouTube · {clip.user}
+          </Text>
+        ) : (
+          <Text style={styles.sound} numberOfLines={1}>
+            ♪ {clip.sound}
+          </Text>
+        )}
       </View>
     </View>
   );
@@ -218,6 +243,7 @@ export default function ClipsScreen() {
 }
 
 const styles = StyleSheet.create({
+  ytWrap: { position: 'absolute', left: 0, right: 0 },
   overlay: { position: 'absolute', top: 0, left: 0, right: 0, paddingBottom: 6, experimental_backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0.55), transparent)' },
   feedTab: { color: 'rgba(255,255,255,0.65)', fontWeight: '800', fontSize: 16 },
   feedTabOn: { color: '#fff' },

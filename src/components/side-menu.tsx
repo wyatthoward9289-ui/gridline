@@ -5,7 +5,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GridlineMark } from '@/components/gridline-mark';
+import { GridlineMark, GridlineWordmark } from '@/components/gridline-mark';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { Icon } from '@/components/icon';
@@ -83,7 +83,7 @@ export const SideMenu = ({ open, onClose }: { open: boolean; onClose: () => void
       <Animated.View style={[styles.panel, { backgroundColor: p.bg, borderRightColor: p.line, paddingTop: insets.top + 12 }, panel]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, marginBottom: 8 }}>
           <GridlineMark size={34} />
-          <Text style={{ color: p.ink, fontSize: 22, fontWeight: '900', letterSpacing: -0.4 }}>Gridline</Text>
+          <GridlineWordmark size={22} color={p.ink} />
         </View>
         <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
           {GROUPS.map((g) => (

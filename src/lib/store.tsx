@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import type { Appearance } from '@/lib/theme';
-import { CLIPS, GAMES, type Clip, type Comment, type Game } from '@/data';
+import { CLIPS, GAMES, REAL_CLIPS, type Clip, type Comment, type Game } from '@/data';
 
 export type Toggles = {
   scores: boolean; live: boolean; commits: boolean; school: boolean;
@@ -68,7 +68,7 @@ const Ctx = createContext<Store | null>(null);
 export const StoreProvider = ({ children }: { children: ReactNode }) => {
   const [state, setState] = useState<Persisted>(DEFAULTS);
   const [ready, setReady] = useState(false);
-  const [clips, setClips] = useState<Clip[]>(CLIPS);
+  const [clips, setClips] = useState<Clip[]>([...REAL_CLIPS, ...CLIPS]);
   const [games, setGames] = useState<Game[]>(GAMES);
   const loaded = useRef(false);
 
