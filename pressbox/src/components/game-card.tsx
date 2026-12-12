@@ -17,7 +17,7 @@ const TeamLine = ({ t, score, won, done, pick, onPick }: { t: Team; score?: numb
   return (
     <Press onPress={() => (s ? openSchool(s.id) : onPick?.())} disabled={!s && !onPick} style={st.line} scaleTo={0.98}>
       {tbd ? (
-        <View style={st.tbd}><Text style={{ color: C.faint, fontFamily: F.display, fontSize: 15 }}>?</Text></View>
+        <View style={st.tbd}><Text style={{ color: C.faint, fontFamily: F.display, fontSize: 12 }}>?</Text></View>
       ) : s ? (
         <SchoolLogo id={s.id} name={s.name} colors={s.colors} size={30} />
       ) : (
@@ -100,21 +100,21 @@ export const GameCard = memo(({ g, label, width, pickable }: { g: Game; label?: 
 });
 
 const st = StyleSheet.create({
-  card: { backgroundColor: C.surface, borderRadius: 18, padding: 14, gap: 4, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
+  card: { backgroundColor: C.surface, borderRadius: 16, padding: 14, gap: 4, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, gap: 8 },
   label: { color: C.sub, fontSize: 11, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase', flexShrink: 1 },
   state: { color: C.sub, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 5 },
   team: { color: C.text, fontSize: 15.5, fontWeight: '700' },
   rec: { color: C.faint, fontSize: 11.5, fontWeight: '600', marginTop: 1 },
-  score: { color: C.text, fontFamily: F.display, fontSize: 30, lineHeight: 32, minWidth: 34, textAlign: 'right' },
+  score: { color: C.text, fontFamily: F.monoBold, fontSize: 21, lineHeight: 26, minWidth: 34, textAlign: 'right' },
   tbd: { width: 30, height: 30, borderRadius: 9, borderWidth: 1.5, borderStyle: 'dashed', borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
   site: { color: C.faint, fontSize: 11.5, marginTop: 4 },
   pickDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.gold },
   pickRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  pickBtn: { flex: 1, height: 32, borderRadius: 10, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  pickBtn: { flex: 1, height: 32, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   actions: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  act: { height: 30, minWidth: 36, paddingHorizontal: 10, borderRadius: 15, borderWidth: 1, borderColor: C.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  act: { height: 30, minWidth: 36, paddingHorizontal: 10, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   actText: { color: C.sub, fontSize: 12, fontWeight: '800' },
   pickText: { color: C.text, fontSize: 12.5, fontWeight: '800' },
 });

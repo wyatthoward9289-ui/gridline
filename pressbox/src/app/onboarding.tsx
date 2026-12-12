@@ -115,10 +115,10 @@ export default function Onboarding() {
 
 const st = StyleSheet.create({
   cta: { marginTop: 28, height: 56, borderRadius: 28, backgroundColor: C.gold, alignItems: 'center', justifyContent: 'center' },
-  ctaText: { color: '#000', fontFamily: F.display, fontSize: 22, textTransform: 'uppercase', letterSpacing: 0.5 },
+  ctaText: { color: '#000', fontFamily: F.display, fontSize: 17.6, textTransform: 'uppercase', letterSpacing: -0.4 },
   lead: { color: C.sub, fontSize: 15.5, lineHeight: 22, marginTop: 8 },
   state: { width: '31%', flexGrow: 1, borderRadius: 16, padding: 14, backgroundColor: C.surface, borderWidth: 1.5, borderColor: 'transparent' },
-  stateCode: { color: C.text, fontFamily: F.display, fontSize: 30, lineHeight: 30 },
+  stateCode: { color: C.text, fontFamily: F.display, fontSize: 24, lineHeight: 24 },
   stateName: { color: C.sub, fontSize: 12.5, marginTop: 4, fontWeight: '600' },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 24, backgroundColor: alpha(C.bg, 0.94) },
   team: { width: '31%', flexGrow: 1, maxWidth: '32%', borderRadius: 18, padding: 12, backgroundColor: C.surface, alignItems: 'center', borderWidth: 1.5, borderColor: 'transparent', minHeight: 128 },

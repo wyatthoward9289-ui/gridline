@@ -58,7 +58,7 @@ export default function RecruitSheet() {
           </Press>
         ) : (
           <View style={st.commit}>
-            <View style={st.open}><Text style={{ color: C.gold, fontFamily: F.display, fontSize: 18 }}>?</Text></View>
+            <View style={st.open}><Text style={{ color: C.gold, fontFamily: F.display, fontSize: 14.4 }}>?</Text></View>
             <View style={{ flex: 1 }}>
               <Kicker>Uncommitted</Kicker>
               <Text style={st.commitName}>Still on the board</Text>
@@ -139,7 +139,7 @@ const st = StyleSheet.create({
   grade: { color: C.text, fontWeight: '800', fontSize: 13 },
   ranks: { flexDirection: 'row', backgroundColor: alpha('#000', 0.35), borderRadius: 18, paddingVertical: 14, marginTop: 20 },
   rank: { flex: 1, alignItems: 'center' },
-  rankV: { color: C.text, fontFamily: F.display, fontSize: 32, lineHeight: 34 },
+  rankV: { color: C.text, fontFamily: F.display, fontSize: 25.6, lineHeight: 27.2 },
   rankL: { color: C.sub, fontSize: 11.5, fontWeight: '700', marginTop: 2 },
   commit: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.raised, borderRadius: 18, padding: 14, marginTop: 14 },
   commitName: { color: C.text, fontSize: 20, fontWeight: '800', marginTop: 3 },
@@ -152,6 +152,6 @@ const st = StyleSheet.create({
   tier: { flex: 1, height: 36, borderRadius: 12, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' },
   tierText: { color: C.text, fontWeight: '800', fontSize: 13 },
   note: { color: C.text, backgroundColor: C.surface, borderRadius: 14, padding: 12, marginTop: 10, minHeight: 80, fontSize: 15, textAlignVertical: 'top' },
-  h: { color: C.text, fontFamily: F.display, fontSize: 22, textTransform: 'uppercase', marginTop: 26, marginBottom: 10 },
+  h: { color: C.text, fontFamily: F.display, fontSize: 17.6, textTransform: 'uppercase', marginTop: 26, marginBottom: 10 },
   panel: { backgroundColor: C.bg, borderRadius: 18, overflow: 'hidden', marginHorizontal: -6 },
 });

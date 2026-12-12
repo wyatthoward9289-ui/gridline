@@ -93,7 +93,9 @@ export default function Search() {
               ['Recruiting calendar', 'calendar', '/calendar'],
               ['Heisman Watch', 'trophy', '/heisman'],
               ['Stadiums', 'building.columns.fill', '/stadiums'],
-              ['Bracket picks', 'checkmark.seal.fill', '/playoffs'],
+              ['7on7', 'bolt.fill', '/seven'],
+              ['Awards', 'rosette', '/awards'],
+              ['Graphic maker', 'paintbrush.fill', '/create'],
             ] as [string, string, string][]).map(([l, i, href]) => (
               <Press key={l} onPress={() => router.push(href as never)} style={st.quickBtn}>
                 <Icon name={i as never} size={18} color={C.gold} />
@@ -139,7 +141,7 @@ const st = StyleSheet.create({
   quickText: { color: C.text, fontWeight: '800', fontSize: 14 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16 },
   stateTile: { width: '31%', flexGrow: 1, backgroundColor: C.surface, borderRadius: 16, padding: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: C.lineSoft },
-  stateCode: { color: C.text, fontFamily: F.display, fontSize: 30, lineHeight: 30 },
+  stateCode: { color: C.text, fontFamily: F.display, fontSize: 24, lineHeight: 24 },
   stateName: { color: C.sub, fontSize: 12, fontWeight: '600', marginTop: 2 },
   stateN: { color: C.faint, fontSize: 11, fontWeight: '700', marginTop: 8 },
   vid: { flexDirection: 'row', gap: 12, alignItems: 'center' },

@@ -58,7 +58,7 @@ export default function CollegeScreen() {
                   <View style={{ flex: 1, height: 10, backgroundColor: C.surface, borderRadius: 5, overflow: 'hidden' }}>
                     <View style={{ width: `${(n / byState[0][1]) * 100}%`, height: '100%', backgroundColor: C.gold, borderRadius: 5 }} />
                   </View>
-                  <Text style={{ color: C.text, fontFamily: F.displayBold, fontSize: 18, width: 26, textAlign: 'right' }}>{n}</Text>
+                  <Text style={{ color: C.text, fontFamily: F.displayBold, fontSize: 14.4, width: 26, textAlign: 'right' }}>{n}</Text>
                 </View>
               ))}
             </View>
@@ -116,7 +116,7 @@ const Head = ({ title, sub }: { title: string; sub?: string }) => (
 const st = StyleSheet.create({
   stats: { flexDirection: 'row', marginHorizontal: 16, backgroundColor: C.surface, borderRadius: 18, paddingVertical: 14 },
   stat: { flex: 1, alignItems: 'center' },
-  statV: { color: C.text, fontFamily: F.display, fontSize: 28, lineHeight: 30 },
+  statV: { color: C.text, fontFamily: F.display, fontSize: 22.4, lineHeight: 24 },
   statL: { color: C.sub, fontSize: 11, fontWeight: '700', marginTop: 3 },
   panel: { marginHorizontal: 16, backgroundColor: C.surface, borderRadius: 18, overflow: 'hidden' },
 });

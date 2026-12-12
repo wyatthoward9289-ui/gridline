@@ -43,11 +43,11 @@ def clear_bg(im):
     return Image.fromarray(a)
 
 
-def square(im, size=256):
+def square(im, size=512):
     bb = im.getbbox()
     if bb: im = im.crop(bb)
     w, h = im.size
-    side = int(max(w, h) * 1.06)
+    side = int(max(w, h) * 1.02)
     canvas = Image.new('RGBA', (side, side), (0, 0, 0, 0))
     canvas.paste(im, ((side - w) // 2, (side - h) // 2), im)
     return canvas.resize((size, size), Image.LANCZOS)
@@ -68,7 +68,7 @@ def main_color(im):
 
 
 src = open(MAP).read()
-college_names = re.findall(r'^\s+"([^"]+)": \{ uri', src.split('const COLLEGE')[1], re.M) if 'const COLLEGE' in src else []
+college_names = re.findall(r'^\s+"([^"]+)": (?:\{ uri|require)', src.split('const COLLEGE')[1], re.M) if 'const COLLEGE' in src else []
 by_slug = {slug(n): n for n in college_names}
 old = json.load(open(f'{W}/local-logos.json')) if os.path.exists(f'{W}/local-logos.json') else {'hs': {}, 'college': {}, 'colors': {}}
 out = {'hs': dict(old.get('hs', {})), 'college': dict(old.get('college', {})), 'colors': dict(old.get('colors', {}))}

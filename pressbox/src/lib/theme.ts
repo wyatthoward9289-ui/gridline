@@ -1,24 +1,26 @@
-// Pressbox design tokens. One dark "stadium at night" look; schools bring their own colors.
+// Pressbox design tokens: near-black, hairlines, Geist + Geist Mono, one gold accent. Schools bring their own colors.
 export const C = {
-  bg: '#07080A',
-  surface: '#111317',
-  raised: '#1A1D23',
-  line: '#262A31',
-  lineSoft: '#1C1F25',
-  text: '#F4F1EA',
-  sub: '#A3A8B0',
-  faint: '#6B717A',
+  bg: '#050607',
+  surface: '#0C0E11',
+  raised: '#14171C',
+  line: '#20252C',
+  lineSoft: '#161A1F',
+  text: '#F2F3F5',
+  sub: '#9AA1AB',
+  faint: '#5E6570',
   gold: '#FFC53D',
   goldDeep: '#C79100',
   live: '#FF453A',
   win: '#34C759',
-  chalk: '#F4F1EA',
+  chalk: '#F2F3F5',
 };
 
 export const F = {
-  display: 'BigShoulders_900Black',
-  displayBold: 'BigShoulders_800ExtraBold',
-  displaySemi: 'BigShoulders_700Bold',
+  display: 'Geist_800ExtraBold',
+  displayBold: 'Geist_700Bold',
+  displaySemi: 'Geist_600SemiBold',
+  mono: 'GeistMono_500Medium',
+  monoBold: 'GeistMono_700Bold',
 };
 
 export const S = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 };

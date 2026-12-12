@@ -45,7 +45,7 @@ const st = StyleSheet.create({
   card: { borderRadius: 24, padding: 18, overflow: 'hidden', backgroundColor: C.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' },
   city: { color: C.sub, fontSize: 14, fontWeight: '600', marginTop: 4 },
   capRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 12 },
-  cap: { color: C.text, fontFamily: F.display, fontSize: 40, lineHeight: 42 },
+  cap: { color: C.text, fontFamily: F.display, fontSize: 32, lineHeight: 33.6 },
   capL: { color: C.sub, fontSize: 13, fontWeight: '700', flexShrink: 1 },
   hosts: { color: C.text, fontSize: 14.5, lineHeight: 20, marginTop: 8 },
   btn: { height: 38, paddingHorizontal: 16, borderRadius: 19, borderWidth: 1, borderColor: C.line, flexDirection: 'row', gap: 6, alignItems: 'center' },

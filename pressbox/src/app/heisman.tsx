@@ -7,7 +7,8 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { YardLines } from '@/components/brand';
 import { Shine } from '@/components/shine';
 import { openCollege, openSchool } from '@/components/rows';
-import { CollegeLogo, Display, Icon, Kicker, Press, SchoolLogo, thud } from '@/components/ui';
+import { Avatar, CollegeLogo, Display, Icon, Kicker, Press, SchoolLogo, thud } from '@/components/ui';
+import { photoFor } from '@/data/photos';
 import { school } from '@/data';
 import { FINALISTS, HEISMAN, RECENT_WINNERS, TEXAS_WINNERS, type PastWinner } from '@/data/heisman';
 import { useStore } from '@/lib/store';
@@ -60,7 +61,10 @@ const HsLine = ({ hs, city, schoolId }: { hs: string; city: string; schoolId?: s
 const WinnerRow = ({ w }: { w: PastWinner }) => (
   <View style={st.wRow}>
     <Text style={st.wYear}>{w.year}</Text>
-    <Press onPress={() => openCollege(w.college)} haptic={false}><CollegeLogo name={w.college} size={34} /></Press>
+    <View>
+      <Avatar uri={photoFor(w.name)} name={w.name} size={46} />
+      <Press onPress={() => openCollege(w.college)} haptic={false} style={{ position: 'absolute', right: -6, bottom: -4 }}><CollegeLogo name={w.college} size={22} /></Press>
+    </View>
     <View style={{ flex: 1 }}>
       <Text style={st.wName}>{w.name}</Text>
       <HsLine hs={w.hs} city={w.hsCity} schoolId={w.schoolId} />
@@ -74,7 +78,7 @@ export default function Heisman() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingBottom: 90 }} contentInsetAdjustmentBehavior="automatic">
       <View style={st.hero}>
-        <LinearGradient colors={['#3a2a0c', '#17120a', C.bg]} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 1 }} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={['rgba(226,180,92,0.16)', C.surface, C.bg]} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 1 }} style={StyleSheet.absoluteFill} />
         <YardLines width={420} height={260} color="rgba(255,215,140,0.07)" every={24} />
         <Shine width={420} strength={0.12} />
         <Kicker color={BRONZE}>{HEISMAN.ceremonyLabel}</Kicker>
@@ -92,7 +96,10 @@ export default function Heisman() {
               <LinearGradient colors={[alpha(f.color, 0.55), alpha(f.color, 0.08), 'transparent']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
               <Text style={st.ghost} numberOfLines={1}>{f.pos}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <Press onPress={() => openCollege(f.college)}><CollegeLogo name={f.college} size={54} /></Press>
+                <View>
+                  <Avatar uri={photoFor(f.name)} name={f.name} size={76} ring={alpha(f.color, 0.9)} />
+                  <Press onPress={() => openCollege(f.college)} style={{ position: 'absolute', right: -6, bottom: -4 }}><CollegeLogo name={f.college} size={30} /></Press>
+                </View>
                 <View style={{ flex: 1 }}>
                   <Kicker color={C.text}>{f.pos} · {f.college}</Kicker>
                   <Display size={32} style={{ marginTop: 2 }}>{f.name}</Display>
@@ -158,14 +165,14 @@ export default function Heisman() {
 const st = StyleSheet.create({
   hero: { marginHorizontal: 16, marginTop: 8, borderRadius: 26, padding: 22, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,215,140,0.25)' },
   heroSub: { color: C.sub, fontSize: 15, lineHeight: 21, marginTop: 10, fontWeight: '600' },
-  clock: { color: BRONZE, fontFamily: F.display, fontSize: 46, lineHeight: 48, fontVariant: ['tabular-nums'] },
+  clock: { color: BRONZE, fontFamily: F.display, fontSize: 36.8, lineHeight: 38.4, fontVariant: ['tabular-nums'] },
   live: { color: C.live, fontWeight: '800', fontSize: 15, marginTop: 16 },
   h: { paddingHorizontal: 20, marginTop: 28, marginBottom: 12 },
   card: { borderRadius: 24, padding: 18, overflow: 'hidden', backgroundColor: C.surface, borderWidth: 1 },
-  ghost: { position: 'absolute', right: -6, top: -18, fontFamily: F.display, fontSize: 120, color: 'rgba(255,255,255,0.05)' },
+  ghost: { position: 'absolute', right: -6, top: -18, fontFamily: F.display, fontSize: 96, color: 'rgba(255,255,255,0.05)' },
   line: { color: C.text, fontSize: 15, lineHeight: 21, marginTop: 14, fontWeight: '600' },
   stats: { flexDirection: 'row', marginTop: 14, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' },
-  statV: { color: C.text, fontFamily: F.display, fontSize: 28, lineHeight: 30 },
+  statV: { color: C.text, fontFamily: F.display, fontSize: 22.4, lineHeight: 24 },
   statL: { color: C.sub, fontSize: 11, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', marginTop: 2 },
   note: { color: C.sub, fontSize: 13.5, lineHeight: 19, marginTop: 12 },
   hsDot: { width: 26, height: 26, borderRadius: 8, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' },
@@ -175,7 +182,7 @@ const st = StyleSheet.create({
   pickText: { color: C.text, fontWeight: '800', fontSize: 15 },
   panel: { marginHorizontal: 16, backgroundColor: C.surface, borderRadius: 20, paddingVertical: 4, borderWidth: StyleSheet.hairlineWidth, borderColor: C.lineSoft },
   wRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 11 },
-  wYear: { color: BRONZE, fontFamily: F.display, fontSize: 22, width: 46 },
+  wYear: { color: BRONZE, fontFamily: F.display, fontSize: 17.6, width: 46 },
   wName: { color: C.text, fontSize: 16, fontWeight: '800', marginBottom: 4 },
   fact: { color: C.sub, fontSize: 13, lineHeight: 18, paddingHorizontal: 22, marginTop: 10 },
   src: { color: C.gold, fontSize: 13.5, fontWeight: '600' },

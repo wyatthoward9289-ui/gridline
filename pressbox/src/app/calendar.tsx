@@ -83,5 +83,5 @@ const st = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.surface, borderRadius: 18, padding: 14 },
   dateBox: { width: 52, height: 56, borderRadius: 12, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' },
   mon: { color: C.gold, fontSize: 11, fontWeight: '900', letterSpacing: 1 },
-  day: { color: C.text, fontFamily: F.display, fontSize: 26, lineHeight: 28 },
+  day: { color: C.text, fontFamily: F.display, fontSize: 20.8, lineHeight: 22.4 },
 });

@@ -13,7 +13,8 @@ import { YardLines } from '@/components/brand';
 import { GameCard } from '@/components/game-card';
 import { GlassButton } from '@/components/glass';
 import { openCollege, RecruitRow } from '@/components/rows';
-import { CollegeLogo, Display, Hairline, Icon, Kicker, Press, SchoolLogo, thud } from '@/components/ui';
+import { Avatar, CollegeLogo, Display, Hairline, Icon, Kicker, Press, SchoolLogo, thud } from '@/components/ui';
+import { photoFor } from '@/data/photos';
 import { db, listName, playoffRun, recordOf, recruitsFor, school as getSchool, source, STATE_NAME, type School } from '@/data';
 import { useStore } from '@/lib/store';
 import { C, F, alpha, ink, onColor, paint } from '@/lib/theme';
@@ -228,6 +229,7 @@ const SchoolPage = ({ s }: { s: School }) => {
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16 }}>
                 {s.gameAlumni.map((g) => (
                   <View key={g.name} style={[st.ovr, { borderColor: alpha(accent, 0.5) }]}>
+                    <Avatar uri={photoFor(g.name, s.id)} name={g.name} size={54} ring={alpha(accent, 0.8)} />
                     <Text style={[st.ovrN, { color: g.ovr >= 90 ? C.gold : C.text }]}>{g.ovr}</Text>
                     <Text style={st.ovrL}>OVR</Text>
                     <Text style={st.ovrName} numberOfLines={2}>{g.name}</Text>
@@ -246,7 +248,10 @@ const SchoolPage = ({ s }: { s: School }) => {
                   <View key={a.name + i}>
                     {i > 0 ? <Hairline inset={64} /> : null}
                     <Press onPress={() => openCollege(a.college.split(',')[0].trim())} style={st.alum}>
-                      <CollegeLogo name={a.college.split(',')[0].trim()} size={34} />
+                      <View>
+                        <Avatar uri={photoFor(a.name, s.id)} name={a.name} size={44} />
+                        <View style={{ position: 'absolute', right: -6, bottom: -4 }}><CollegeLogo name={a.college.split(',')[0].trim()} size={22} /></View>
+                      </View>
                       <View style={{ flex: 1 }}>
                         <Text style={st.rowTitle}>{a.name}</Text>
                         <Text style={st.rowSub}>{a.pos} · {a.college}</Text>
@@ -259,8 +264,24 @@ const SchoolPage = ({ s }: { s: School }) => {
             {s.nfl?.length ? (
               <>
                 <Head title="Notable alumni" sub="From the school's Wikipedia article" />
-                <View style={[st.panel, { padding: 16, gap: 8 }]}>
-                  {s.nfl.map((n) => <Text key={n} style={st.body}>{n}</Text>)}
+                <View style={st.panel}>
+                  {s.nfl.map((n, i) => {
+                    const k = n.indexOf(':');
+                    const name = k > 0 ? n.slice(0, k).trim() : n;
+                    const desc = k > 0 ? n.slice(k + 1).trim().replace(/^\(([^)]*)\),?\s*/, (_m, y) => (/\d{4}/.test(y) ? `Class of ${y.replace(/[^0-9]/g, '').slice(0, 4)} · ` : '')) : '';
+                    return (
+                      <View key={n}>
+                        {i > 0 ? <Hairline inset={72} /> : null}
+                        <View style={st.alum}>
+                          <Avatar uri={photoFor(name, s.id)} name={name} size={44} />
+                          <View style={{ flex: 1 }}>
+                            <Text style={st.rowTitle}>{name}</Text>
+                            {desc ? <Text style={st.rowSub}>{desc.charAt(0).toUpperCase() + desc.slice(1)}</Text> : null}
+                          </View>
+                        </View>
+                      </View>
+                    );
+                  })}
                 </View>
               </>
             ) : null}
@@ -337,11 +358,11 @@ const Empty = ({ text }: { text: string }) => (
 );
 
 const st = StyleSheet.create({
-  ghost: { position: 'absolute', left: -10, width: 2000, fontFamily: F.display, fontSize: 170, lineHeight: 170, textTransform: 'uppercase' },
+  ghost: { position: 'absolute', left: -10, width: 2000, fontFamily: F.display, fontSize: 136, lineHeight: 136, textTransform: 'uppercase' },
   heroSub: { color: 'rgba(255,255,255,0.82)', fontSize: 15, fontWeight: '600', marginTop: 6 },
   stats: { flexDirection: 'row', marginHorizontal: 16, marginTop: 4, backgroundColor: C.surface, borderRadius: 18, paddingVertical: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: C.lineSoft },
   stat: { flex: 1, alignItems: 'center', paddingHorizontal: 4 },
-  statV: { color: C.text, fontFamily: F.display, fontSize: 28, lineHeight: 30 },
+  statV: { color: C.text, fontFamily: F.display, fontSize: 22.4, lineHeight: 24 },
   statL: { color: C.sub, fontSize: 11, fontWeight: '700', marginTop: 3, letterSpacing: 0.3 },
   actions: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, marginTop: 12 },
   follow: { flex: 1, height: 46, borderRadius: 23, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
@@ -353,7 +374,7 @@ const st = StyleSheet.create({
   tabBar: { height: 3, width: '70%', borderRadius: 2, marginTop: 10 },
   panel: { marginHorizontal: 16, backgroundColor: C.surface, borderRadius: 18, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: C.lineSoft },
   rankLine: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 },
-  rankBig: { fontFamily: F.display, fontSize: 32, minWidth: 56 },
+  rankBig: { fontFamily: F.display, fontSize: 25.6, minWidth: 56 },
   rowTitle: { color: C.text, fontSize: 15.5, fontWeight: '700' },
   rowSub: { color: C.sub, fontSize: 13, marginTop: 2 },
   body: { color: C.text, fontSize: 15, lineHeight: 21 },
@@ -361,7 +382,7 @@ const st = StyleSheet.create({
   pipeName: { color: C.text, fontSize: 12.5, fontWeight: '700' },
   pipeN: { color: C.sub, fontSize: 11.5, fontWeight: '700' },
   ovr: { width: '47%', flexGrow: 1, backgroundColor: C.surface, borderRadius: 18, padding: 14, borderWidth: 1 },
-  ovrN: { fontFamily: F.display, fontSize: 52, lineHeight: 52 },
+  ovrN: { fontFamily: F.display, fontSize: 41.6, lineHeight: 41.6 },
   ovrL: { color: C.sub, fontSize: 10, fontWeight: '800', letterSpacing: 1.2 },
   ovrName: { color: C.text, fontSize: 16, fontWeight: '800', marginTop: 10 },
   alum: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12 },

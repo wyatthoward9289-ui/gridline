@@ -87,9 +87,9 @@ export default function Compare() {
 }
 const st = StyleSheet.create({
   vs: { flexDirection: 'row', padding: 20, paddingBottom: 12 },
-  vsText: { position: 'absolute', left: 0, right: 0, top: 46, textAlign: 'center', color: C.faint, fontFamily: F.display, fontSize: 28 },
+  vsText: { position: 'absolute', left: 0, right: 0, top: 46, textAlign: 'center', color: C.faint, fontFamily: F.display, fontSize: 22.4 },
   name: { color: C.text, fontSize: 16, fontWeight: '800', marginTop: 10, textAlign: 'center' },
-  score: { fontFamily: F.display, fontSize: 44, lineHeight: 46, marginTop: 4 },
+  score: { fontFamily: F.display, fontSize: 35.2, lineHeight: 36.8, marginTop: 4 },
   input: { backgroundColor: C.surface, color: C.text, borderRadius: 12, height: 40, paddingHorizontal: 12, fontSize: 14 },
   hit: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 4 },
   panel: { marginHorizontal: 16, marginTop: 16, backgroundColor: C.surface, borderRadius: 18, overflow: 'hidden' },

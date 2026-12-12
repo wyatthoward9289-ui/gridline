@@ -8,7 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Wordmark, YardLines } from '@/components/brand';
 import { GlassButton } from '@/components/glass';
 import { openSchool } from '@/components/rows';
-import { CollegeLogo, Display, Kicker, Monogram, Press, SchoolLogo, Stars, tap } from '@/components/ui';
+import { Avatar, CollegeLogo, Display, Kicker, Monogram, Press, SchoolLogo, Stars, tap } from '@/components/ui';
+import { photoFor } from '@/data/photos';
 import { schoolForTeam, type Team } from '@/data';
 import { FINALISTS, HEISMAN } from '@/data/heisman';
 import { useStore } from '@/lib/store';
@@ -35,7 +36,7 @@ const TeamMark = ({ t, size }: { t: Team; size: number }) => {
   }
   const s = t.name.startsWith('Winner:') ? undefined : schoolForTeam(t);
   if (s) return <SchoolLogo id={s.id} name={s.name} colors={s.colors} size={size} />;
-  if (t.name.startsWith('Winner:')) return <View style={[st.tbd, { width: size, height: size, borderRadius: size * 0.28 }]}><Text style={{ color: C.sub, fontFamily: F.display, fontSize: size * 0.4 }}>?</Text></View>;
+  if (t.name.startsWith('Winner:')) return <View style={[st.tbd, { width: size, height: size, borderRadius: size * 0.28 }]}><Text style={{ color: C.sub, fontFamily: F.display, fontSize: size * 0.32 }}>?</Text></View>;
   return <Monogram name={t.name} colors={['#2a2e36', '#3a3f48']} size={size} />;
 };
 
@@ -123,9 +124,12 @@ const SlideView = ({ slide }: { slide: Slide }) => {
         <View style={st.body}>
           <Kicker color={C.gold}>Came through here</Kicker>
           {slide.list.map((a, i) => (
-            <Animated.View key={a.name} entering={FadeInDown.delay(80 + i * 90).springify()} style={{ marginTop: 18 }}>
-              <Display size={34}>{a.name}</Display>
-              <Text style={st.sub2}>{a.line}</Text>
+            <Animated.View key={a.name} entering={FadeInDown.delay(80 + i * 90).springify()} style={{ marginTop: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+              <Avatar uri={photoFor(a.name, slide.school.id)} name={a.name} size={58} />
+              <View style={{ flex: 1 }}>
+                <Display size={30}>{a.name}</Display>
+                <Text style={st.sub2}>{a.line}</Text>
+              </View>
             </Animated.View>
           ))}
         </View>
@@ -156,7 +160,10 @@ const SlideView = ({ slide }: { slide: Slide }) => {
       return (
         <View style={st.body}>
           <Kicker color="#E2B45C">{won ? '2026 Heisman winner' : `Heisman finalist ${slide.idx + 1} of 4`}</Kicker>
-          <Animated.View entering={ZoomIn.springify()} style={{ marginTop: 22 }}><CollegeLogo name={f.college} size={96} /></Animated.View>
+          <Animated.View entering={ZoomIn.springify()} style={{ marginTop: 22, flexDirection: 'row', alignItems: 'flex-end' }}>
+            <Avatar uri={photoFor(f.name)} name={f.name} size={150} ring="rgba(255,255,255,0.85)" />
+            <View style={{ marginLeft: -26 }}><CollegeLogo name={f.college} size={56} /></View>
+          </Animated.View>
           <Display size={60} style={{ marginTop: 18 }}>{f.name}</Display>
           <Text style={st.sub2}>{f.pos} · {f.college}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 22, marginTop: 24 }}>
@@ -290,22 +297,22 @@ const st = StyleSheet.create({
   sub: { color: 'rgba(255,255,255,0.78)', fontSize: 15, fontWeight: '700', marginTop: 10, textAlign: 'center' },
   sub2: { color: 'rgba(255,255,255,0.75)', fontSize: 15, fontWeight: '600', marginTop: 4 },
   rankRow: { flexDirection: 'row', alignItems: 'baseline', gap: 14, marginTop: 16 },
-  rankNum: { color: '#fff', fontFamily: F.display, fontSize: 72, lineHeight: 72, minWidth: 110 },
+  rankNum: { color: '#fff', fontFamily: F.display, fontSize: 57.6, lineHeight: 57.6, minWidth: 110 },
   rankList: { color: 'rgba(255,255,255,0.85)', fontSize: 17, fontWeight: '800', flexShrink: 1 },
-  bigStat: { color: '#fff', fontFamily: F.display, fontSize: 56, lineHeight: 58 },
+  bigStat: { color: '#fff', fontFamily: F.display, fontSize: 44.8, lineHeight: 46.4 },
   gameRow: { marginTop: 16, backgroundColor: 'rgba(0,0,0,0.35)', borderRadius: 18, padding: 14, gap: 6 },
   gameLabel: { color: C.gold, fontSize: 11, fontWeight: '900', letterSpacing: 1.2, textTransform: 'uppercase' },
   gameTeam: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   gameName: { color: '#fff', fontSize: 16, fontWeight: '800', flex: 1 },
-  gameScore: { color: '#fff', fontFamily: F.display, fontSize: 30, lineHeight: 32 },
+  gameScore: { color: '#fff', fontFamily: F.display, fontSize: 24, lineHeight: 25.6 },
   gameWhen: { color: 'rgba(255,255,255,0.65)', fontSize: 12, fontWeight: '600' },
   recRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 18, backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: 18, padding: 14 },
   recName: { color: '#fff', fontSize: 19, fontWeight: '800' },
   recPos: { color: '#000', backgroundColor: '#fff', fontSize: 11, fontWeight: '900', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 5, overflow: 'hidden' },
   recRank: { color: 'rgba(255,255,255,0.75)', fontSize: 12, fontWeight: '700' },
   vs: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: 40, marginTop: 34, marginBottom: 20 },
-  vsName: { color: '#fff', fontFamily: F.display, fontSize: 28, lineHeight: 30, textAlign: 'center', marginTop: 14, textTransform: 'uppercase' },
-  vsText: { position: 'absolute', top: 38, color: C.gold, fontFamily: F.display, fontSize: 34 },
+  vsName: { color: '#fff', fontFamily: F.display, fontSize: 22.4, lineHeight: 24, textAlign: 'center', marginTop: 14, textTransform: 'uppercase' },
+  vsText: { position: 'absolute', top: 38, color: C.gold, fontFamily: F.display, fontSize: 27.2 },
   tbd: { borderWidth: 2, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.4)', alignItems: 'center', justifyContent: 'center' },
   foot: { position: 'absolute', left: 20, right: 20, zIndex: 6 },
   cta: { height: 52, borderRadius: 26, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },

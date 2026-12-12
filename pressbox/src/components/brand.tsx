@@ -3,11 +3,11 @@ import Svg, { Line, Rect } from 'react-native-svg';
 
 import { C, F } from '@/lib/theme';
 
-// PRESSBOX wordmark: condensed stadium-sign type with a gold press-box window over the X.
+// PRESSBOX wordmark: tight Geist ExtraBold, BOX in gold.
 export const Wordmark = ({ size = 30 }: { size?: number }) => (
   <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
-    <Text style={{ color: C.text, fontFamily: F.display, fontSize: size, lineHeight: size * 1.02, letterSpacing: 0.6 }}>PRESS</Text>
-    <Text style={{ color: C.gold, fontFamily: F.display, fontSize: size, lineHeight: size * 1.02, letterSpacing: 0.6 }}>BOX</Text>
+    <Text style={{ color: C.text, fontFamily: F.display, fontSize: size, lineHeight: size * 1.1, letterSpacing: -size * 0.05 }}>PRESS</Text>
+    <Text style={{ color: C.gold, fontFamily: F.display, fontSize: size, lineHeight: size * 1.1, letterSpacing: -size * 0.05 }}>BOX</Text>
   </View>
 );
 
@@ -30,6 +30,18 @@ export const YardLines = ({ width, height, color = 'rgba(255,255,255,0.05)', eve
   <Svg width={width} height={height} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none">
     {Array.from({ length: Math.ceil(width / every) + 1 }, (_, i) => (
       <Line key={i} x1={i * every} y1={0} x2={i * every} y2={height} stroke={color} strokeWidth={i % 5 === 0 ? 2 : 1} />
+    ))}
+  </Svg>
+);
+
+// Blueprint grid: fine lines both ways, brighter every 4th, for a techy backdrop.
+export const GridBg = ({ width, height, step = 22, color = 'rgba(255,255,255,0.045)', strong = 'rgba(255,255,255,0.08)' }: { width: number; height: number; step?: number; color?: string; strong?: string }) => (
+  <Svg width={width} height={height} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none">
+    {Array.from({ length: Math.ceil(width / step) + 1 }, (_, i) => (
+      <Line key={`v${i}`} x1={i * step} y1={0} x2={i * step} y2={height} stroke={i % 4 === 0 ? strong : color} strokeWidth={1} />
+    ))}
+    {Array.from({ length: Math.ceil(height / step) + 1 }, (_, i) => (
+      <Line key={`h${i}`} x1={0} y1={i * step} x2={width} y2={i * step} stroke={i % 4 === 0 ? strong : color} strokeWidth={1} />
     ))}
   </Svg>
 );

@@ -5,7 +5,8 @@ import { memo, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
-import { collegeLogoSrc, schoolLogoSrc } from '@/data/logo-map';
+import { collegeColor, collegeLogoSrc, schoolLogoSrc } from '@/data/logo-map';
+import { LinearGradient } from 'expo-linear-gradient';
 import { C, F, alpha, onColor } from '@/lib/theme';
 
 export const tap = () => {
@@ -39,7 +40,7 @@ export const Press = ({ style, onPress, children, haptic = true, scaleTo = 0.97,
 // SF Symbols on iPhone, a simple drawn fallback on web.
 const WEB_GLYPH: Record<string, string> = {
   'chevron.right': '›', 'chevron.left': '‹', 'star.fill': '★', star: '☆', 'xmark': '×', plus: '+', checkmark: '✓', 'magnifyingglass': '⌕',
-  'square.and.arrow.up': '↑', 'play.fill': '▶', 'bookmark.fill': '■', bookmark: '□', 'bell.fill': '•', 'calendar': '▦', 'mappin.and.ellipse': '⌖',
+  'square.and.arrow.up': '↑', sparkles: '✦', house: '⌂', 'house.fill': '⌂', 'bolt.fill': 'ϟ', rosette: '✪', 'paintbrush.fill': '✎', photo: '▣', 'crown.fill': '♛', 'trophy': '♛', 'bell': '◦', 'map': '⌖', 'map.fill': '⌖', 'calendar.badge.plus': '▦', 'checkmark.seal.fill': '✓', 'arrow.up.right.square': '↗', 'play.fill': '▶', 'bookmark.fill': '■', bookmark: '□', 'bell.fill': '•', 'calendar': '▦', 'mappin.and.ellipse': '⌖',
   'arrow.up': '▲', 'arrow.down': '▼', 'trophy.fill': '♛', 'sportscourt.fill': '▭', 'person.fill': '●', 'flame.fill': '▲', 'arrow.up.right': '↗',
   'line.3.horizontal.decrease': '≡', 'ellipsis': '…', 'heart.fill': '♥', 'list.number': '#', 'gamecontroller.fill': '◆', 'graduationcap.fill': '▲', 'building.columns.fill': '▥',
 };
@@ -51,31 +52,37 @@ export const Icon = ({ name, size = 18, color = C.text, weight = 'semibold' }: {
   );
 
 // Real logos sit on a chalk "puck" so dark logos never disappear on the night background.
-export const SchoolLogo = memo(({ id, name, colors, size = 44, ring }: { id: string; name: string; colors: [string, string]; size?: number; ring?: boolean }) => {
-  const src = schoolLogoSrc(id);
-  const r = size * 0.28;
-  if (!src) return <Monogram name={name} colors={colors} size={size} />;
+// Logo tile: the real logo, large, on a glossy chalk tile with a team-color edge and glow.
+const LogoTile = ({ src, size, tint, recyclingKey }: { src: object; size: number; tint: string; recyclingKey?: string }) => {
+  const r = size * 0.3;
   return (
-    <View style={{ width: size, height: size, borderRadius: r, backgroundColor: C.chalk, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: ring ? 2 : 0, borderColor: ring ? colors[0] : undefined }}>
-      <Image source={src} style={{ width: size * 0.84, height: size * 0.84 }} contentFit="contain" transition={120} recyclingKey={id} />
+    <View style={{ width: size, height: size, borderRadius: r, backgroundColor: '#FBF9F4', ...(size >= 40 ? { boxShadow: `0 ${Math.round(size / 14)}px ${Math.round(size / 5)}px ${alpha(tint, 0.22)}` } : null) }}>
+      <View style={{ ...StyleSheet.absoluteFill, borderRadius: r, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+        <LinearGradient colors={['#FFFFFF', '#F1EEE6']} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={StyleSheet.absoluteFill} />
+        <Image source={src} style={{ width: size * 0.9, height: size * 0.9 }} contentFit="contain" transition={120} recyclingKey={recyclingKey} />
+        <LinearGradient colors={['rgba(255,255,255,0.55)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 0, y: 0.5 }} style={[StyleSheet.absoluteFill, { opacity: 0.5 }]} pointerEvents="none" />
+        <View pointerEvents="none" style={{ ...StyleSheet.absoluteFill, borderRadius: r, borderWidth: Math.max(1, size / 36), borderColor: alpha(tint, 0.55) }} />
+      </View>
     </View>
   );
+};
+
+export const SchoolLogo = memo(({ id, name, colors, size = 44 }: { id: string; name: string; colors: [string, string]; size?: number; ring?: boolean }) => {
+  const src = schoolLogoSrc(id);
+  if (!src) return <Monogram name={name} colors={colors} size={size} />;
+  return <LogoTile src={src} size={size} tint={colors[0]} recyclingKey={id} />;
 });
 
 export const CollegeLogo = memo(({ name, size = 28 }: { name: string; size?: number }) => {
   const src = collegeLogoSrc(name);
   if (!src) {
     return (
-      <View style={{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ color: C.sub, fontFamily: F.display, fontSize: size * 0.42 }}>{initials(name)}</Text>
+      <View style={{ width: size, height: size, borderRadius: size * 0.3, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ color: C.sub, fontFamily: F.display, fontSize: size * 0.336 }}>{initials(name)}</Text>
       </View>
     );
   }
-  return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: C.chalk, alignItems: 'center', justifyContent: 'center' }}>
-      <Image source={src} style={{ width: size * 0.82, height: size * 0.82 }} contentFit="contain" />
-    </View>
-  );
+  return <LogoTile src={src} size={size} tint={collegeColor(name) ?? '#888888'} recyclingKey={name} />;
 });
 
 export const initials = (name: string) =>
@@ -91,7 +98,7 @@ export const initials = (name: string) =>
 // For the few schools with no public logo: a varsity-letter mark in team colors (not a fake crest).
 export const Monogram = ({ name, colors, size }: { name: string; colors: [string, string]; size: number }) => (
   <View style={{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: colors[0], alignItems: 'center', justifyContent: 'center', borderWidth: Math.max(2, size * 0.05), borderColor: colors[1] === colors[0] ? C.chalk : colors[1] }}>
-    <Text style={{ color: onColor(colors[0]), fontFamily: F.display, fontSize: size * 0.46, letterSpacing: 0.5, marginTop: -size * 0.03 }}>{initials(name)}</Text>
+    <Text style={{ color: onColor(colors[0]), fontFamily: F.display, fontSize: size * 0.368, letterSpacing: -0.4, marginTop: -size * 0.03 }}>{initials(name)}</Text>
   </View>
 );
 
@@ -104,20 +111,23 @@ export const Stars = ({ n, size = 11, color = C.gold }: { n: number; size?: numb
 );
 
 export const Kicker = ({ children, color = C.sub, style }: { children: ReactNode; color?: string; style?: StyleProp<TextStyle> }) => (
-  <Text style={[{ color, fontSize: 11, fontWeight: '800', letterSpacing: 1.4, textTransform: 'uppercase' }, style]}>{children}</Text>
+  <Text style={[{ color, fontFamily: F.mono, fontSize: 10.5, letterSpacing: 0.8, textTransform: 'uppercase' }, style]}>{children}</Text>
 );
 
 export const Display = ({ children, size = 34, color = C.text, style, numberOfLines }: { children: ReactNode; size?: number; color?: string; style?: StyleProp<TextStyle>; numberOfLines?: number }) => (
-  <Text numberOfLines={numberOfLines} style={[{ color, fontFamily: F.display, fontSize: size, lineHeight: size * 0.98, letterSpacing: 0.2, textTransform: 'uppercase' }, style]}>{children}</Text>
+  <Text numberOfLines={numberOfLines} style={[{ color, fontFamily: F.display, fontSize: size, lineHeight: size * 0.98, letterSpacing: -size * 0.035 }, style]}>{children}</Text>
 );
 
 export const SectionTitle = ({ title, action, onAction, style }: { title: string; action?: string; onAction?: () => void; style?: StyleProp<ViewStyle> }) => (
   <View style={[{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: 20, marginTop: 30, marginBottom: 12 }, style]}>
-    <Display size={26}>{title}</Display>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <View style={{ width: 3, height: 14, borderRadius: 1, backgroundColor: C.gold }} />
+      <Display size={19}>{title}</Display>
+    </View>
     {action ? (
-      <Press onPress={onAction} hitSlop={10} style={{ flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(255,197,61,0.12)', paddingHorizontal: 10, height: 26, borderRadius: 13 }}>
-        <Text style={{ color: C.gold, fontWeight: '800', fontSize: 12.5 }}>{action}</Text>
-        <Icon name="chevron.right" size={10} color={C.gold} />
+      <Press onPress={onAction} hitSlop={10} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, height: 24, borderRadius: 6, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line }}>
+        <Text style={{ color: C.sub, fontFamily: F.mono, fontSize: 10.5, letterSpacing: 0.6, textTransform: 'uppercase' }}>{action}</Text>
+        <Icon name="arrow.up.right" size={9} color={C.gold} />
       </Press>
     ) : null}
   </View>
@@ -139,16 +149,27 @@ export const Chips = <T extends string>({ items, value, onChange, style, label }
 export const Hairline = ({ inset = 20 }: { inset?: number }) => <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: C.line, marginLeft: inset }} />;
 
 export const Pill = ({ text, color = C.gold, solid }: { text: string; color?: string; solid?: boolean }) => (
-  <View style={{ paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6, backgroundColor: solid ? color : alpha(color, 0.16) }}>
-    <Text style={{ color: solid ? onColor(color) : color, fontSize: 10.5, fontWeight: '800', letterSpacing: 0.6, textTransform: 'uppercase' }}>{text}</Text>
+  <View style={{ paddingHorizontal: 6, paddingVertical: 2.5, borderRadius: 4, backgroundColor: solid ? color : alpha(color, 0.1), borderWidth: solid ? 0 : StyleSheet.hairlineWidth, borderColor: alpha(color, 0.45) }}>
+    <Text style={{ color: solid ? onColor(color) : color, fontFamily: F.mono, fontSize: 10, letterSpacing: 0.5, textTransform: 'uppercase' }}>{text}</Text>
   </View>
 );
 
 export const LiveDot = () => <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: C.live }} />;
 
 const st = StyleSheet.create({
-  chip: { paddingHorizontal: 14, height: 34, borderRadius: 17, backgroundColor: C.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, justifyContent: 'center' },
+  chip: { paddingHorizontal: 12, height: 32, borderRadius: 8, backgroundColor: C.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, justifyContent: 'center' },
   chipOn: { backgroundColor: C.text, borderColor: C.text },
-  chipText: { color: C.sub, fontWeight: '700', fontSize: 13.5 },
+  chipText: { color: C.sub, fontWeight: '600', fontSize: 13 },
   chipTextOn: { color: C.bg },
 });
+
+// Real photo of an adult player (Wikimedia Commons via Wikipedia), or initials when there is none.
+export const Avatar = memo(({ uri, name, size = 40, ring }: { uri?: string; name: string; size?: number; ring?: string }) => (
+  <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center', borderWidth: ring ? 2 : 0, borderColor: ring }}>
+    {uri ? (
+      <Image source={{ uri }} style={{ width: size, height: size }} contentFit="cover" contentPosition="top" transition={150} />
+    ) : (
+      <Text style={{ color: C.sub, fontFamily: F.display, fontSize: size * 0.32 }}>{initials(name)}</Text>
+    )}
+  </View>
+));

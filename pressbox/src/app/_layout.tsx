@@ -1,4 +1,5 @@
-import { BigShoulders_700Bold, BigShoulders_800ExtraBold, BigShoulders_900Black, useFonts } from '@expo-google-fonts/big-shoulders';
+import { Geist_600SemiBold, Geist_700Bold, Geist_800ExtraBold, useFonts } from '@expo-google-fonts/geist';
+import { GeistMono_500Medium, GeistMono_700Bold } from '@expo-google-fonts/geist-mono';
 import { DarkTheme, ThemeProvider } from 'expo-router/react-navigation';
 import { Stack } from 'expo-router/stack';
 import * as Notifications from 'expo-notifications';
@@ -18,7 +19,7 @@ Notifications.setNotificationHandler({
 const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: C.bg, card: C.bg, text: C.text, border: C.line, primary: C.gold } };
 
 const Root = () => {
-  const [fonts] = useFonts({ BigShoulders_700Bold, BigShoulders_800ExtraBold, BigShoulders_900Black });
+  const [fonts] = useFonts({ Geist_600SemiBold, Geist_700Bold, Geist_800ExtraBold, GeistMono_500Medium, GeistMono_700Bold });
   const { ready } = useStore();
   useEffect(() => {
     if (fonts && ready) SplashScreen.hideAsync().catch(() => {});
@@ -47,6 +48,9 @@ const Root = () => {
       <Stack.Screen name="compare" options={{ title: 'Head to Head' }} />
       <Stack.Screen name="heisman" options={{ title: 'Heisman Watch' }} />
       <Stack.Screen name="stadiums" options={{ title: 'Stadium Guide' }} />
+      <Stack.Screen name="create" options={{ title: 'Graphic Maker' }} />
+      <Stack.Screen name="seven" options={{ title: '7on7' }} />
+      <Stack.Screen name="awards" options={{ title: 'Awards' }} />
     </Stack>
   );
 };

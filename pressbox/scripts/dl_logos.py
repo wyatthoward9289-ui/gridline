@@ -11,7 +11,7 @@ jobs.sort(key=lambda j: j[0] != 'college')
 def thumb(u):
     m = re.match(r'https://upload\.wikimedia\.org/wikipedia/(commons|en)/([0-9a-f])/([0-9a-f]{2})/([^/?]+)$', u)
     if not m or u.lower().endswith('.svg'): return u
-    return f'https://upload.wikimedia.org/wikipedia/{m[1]}/thumb/{m[2]}/{m[3]}/{m[4]}/330px-{m[4]}'
+    return f'https://upload.wikimedia.org/wikipedia/{m[1]}/thumb/{m[2]}/{m[3]}/{m[4]}/600px-{m[4]}'
 print('jobs', len(jobs), flush=True)
 def slug(s): return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 done = json.load(open(OUT + '/done.json')) if os.path.exists(OUT + '/done.json') else {}

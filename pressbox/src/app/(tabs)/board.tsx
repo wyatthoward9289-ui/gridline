@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GameCard } from '@/components/game-card';
@@ -24,9 +24,26 @@ export default function Board() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: 140 }}>
-      <View style={{ paddingHorizontal: 20 }}>
-        <Kicker>Your scouting desk</Kicker>
-        <Display size={46} style={{ marginTop: 6 }}>My board</Display>
+      <View style={{ paddingHorizontal: 20, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+        <View>
+          <Kicker>Your scouting desk</Kicker>
+          <Display size={46} style={{ marginTop: 6 }}>My board</Display>
+        </View>
+        {board.length ? (
+          <Press
+            onPress={() => {
+              const lines = TIERS.flatMap((t) => {
+                const rows = board.filter((b) => b.tier === t).map((b) => ({ b, r: recruit(b.id) })).filter((x) => x.r);
+                return rows.length ? [`${t.toUpperCase()}`, ...rows.map(({ b, r }) => `• ${r!.name}, ${posLabel(r!.pos)}, ${r!.hs.replace(/ High School$/, '')} (${r!.st})${r!.college ? `, ${r!.status === 'Signed' ? 'signed' : 'committed'} to ${r!.college}` : ''}${b.note ? ` — ${b.note}` : ''}`), ''] : [];
+              });
+              Share.share({ message: `My Pressbox big board, class of 2027\n\n${lines.join('\n')}` }).catch(() => {});
+            }}
+            style={st.shareBtn}
+          >
+            <Icon name="square.and.arrow.up" size={15} color={C.text} />
+            <Text style={{ color: C.text, fontWeight: '800', fontSize: 13.5 }}>Share</Text>
+          </Press>
+        ) : null}
       </View>
       <View style={st.seg}>
         {SECTIONS.map((x) => (
@@ -147,12 +164,13 @@ const EmptyCard = ({ icon, title, text, cta, onPress }: { icon: string; title: s
 );
 
 const st = StyleSheet.create({
+  shareBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: C.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, marginBottom: 6 },
   seg: { flexDirection: 'row', marginHorizontal: 20, marginTop: 16, backgroundColor: C.surface, borderRadius: 14, padding: 4 },
   segBtn: { flex: 1, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   segOn: { backgroundColor: C.text },
   segText: { color: C.sub, fontWeight: '800', fontSize: 13 },
   tierHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20, marginTop: 14, marginBottom: 10 },
-  tierTitle: { color: C.text, fontFamily: F.display, fontSize: 24, textTransform: 'uppercase' },
+  tierTitle: { color: C.text, fontFamily: F.display, fontSize: 19.2, textTransform: 'uppercase' },
   tierN: { color: C.bg, backgroundColor: C.gold, fontWeight: '900', fontSize: 12, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, overflow: 'hidden' },
   panel: { marginHorizontal: 16, backgroundColor: C.surface, borderRadius: 18, overflow: 'hidden' },
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
@@ -168,5 +186,5 @@ const st = StyleSheet.create({
   chip: { paddingHorizontal: 14, height: 34, borderRadius: 17, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, backgroundColor: C.surface, justifyContent: 'center' },
   chipText: { color: C.text, fontWeight: '700', fontSize: 13.5 },
   scoreBox: { flexDirection: 'row', marginHorizontal: 16, marginTop: 16, backgroundColor: C.surface, borderRadius: 20, paddingVertical: 18 },
-  big: { color: C.gold, fontFamily: F.display, fontSize: 48, lineHeight: 50 },
+  big: { color: C.gold, fontFamily: F.display, fontSize: 38.4, lineHeight: 40 },
 });

@@ -5,9 +5,8 @@ import { useEffect, useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Wordmark, YardLines } from '@/components/brand';
+import { GridBg, Wordmark } from '@/components/brand';
 import { GameCard } from '@/components/game-card';
-import { Shine } from '@/components/shine';
 import { StoryRow } from '@/components/story-row';
 import { Ticker } from '@/components/ticker';
 import { FINALISTS, HEISMAN } from '@/data/heisman';
@@ -61,7 +60,12 @@ export default function Today() {
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
       <View style={st.top}>
         <Wordmark size={30} />
-        <Text style={st.date}>{dateLabel}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Text style={st.date}>{dateLabel}</Text>
+          <Press onPress={() => router.push('/(tabs)/search')} hitSlop={10} style={st.searchBtn}>
+            <Icon name="magnifyingglass" size={17} color={C.text} />
+          </Press>
+        </View>
       </View>
       <Ticker items={ticker} />
       <StoryRow />
@@ -69,38 +73,65 @@ export default function Today() {
 
       {/* Hero: championship week */}
       <Press onPress={() => router.push('/playoffs')} scaleTo={0.985} style={st.hero}>
-        <LinearGradient colors={['#0d2a5c', '#0a1630', '#07080A']} start={{ x: 0, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
-        <YardLines width={width} height={230} color="rgba(255,255,255,0.06)" every={26} />
-        <Shine width={width} />
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <View style={{ flex: 1 }}>
-            <Kicker color={C.gold}>Texas UIL · Championship week</Kicker>
-            <Display size={44} style={{ marginTop: 8 }}>State finals{'\n'}at AT&T Stadium</Display>
-            <Text style={st.heroSub}>12 title games · Dec 16–19 · Arlington</Text>
+        <GridBg width={width} height={260} />
+        <LinearGradient colors={['rgba(255,197,61,0.10)', 'transparent']} start={{ x: 1, y: 0 }} end={{ x: 0.2, y: 0.9 }} style={StyleSheet.absoluteFill} />
+        <View style={st.heroTop}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={st.pulse} />
+            <Kicker color={C.gold}>UIL · Championship week</Kicker>
           </View>
-          <View style={{ alignItems: 'flex-end' }}>
-            <Text style={st.bigNum}>{Math.max(0, days)}</Text>
-            <Kicker color={C.text}>{days === 1 ? 'day' : days <= 0 ? 'game week' : 'days'}</Kicker>
+          <Text style={st.mono}>DEC 16–19</Text>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 18 }}>
+          <View style={{ flex: 1 }}>
+            <Display size={34}>State finals</Display>
+            <Display size={34} color={C.sub}>AT&T Stadium</Display>
+          </View>
+          <View style={st.count}>
+            <Text style={st.bigNum}>{String(Math.max(0, days)).padStart(2, '0')}</Text>
+            <Text style={st.countLbl}>{days <= 0 ? 'GAME WEEK' : days === 1 ? 'DAY' : 'DAYS'}</Text>
           </View>
         </View>
+        <View style={st.stats}>
+          {[['12', 'title games'], ['24', 'teams left'], ['4', 'days']].map(([n, l]) => (
+            <View key={l} style={st.stat}>
+              <Text style={st.statN}>{n}</Text>
+              <Text style={st.statL}>{l}</Text>
+            </View>
+          ))}
+        </View>
         <View style={st.heroBtn}>
-          <Text style={{ color: '#000', fontWeight: '800', fontSize: 14 }}>Brackets, scores and picks</Text>
-          <Icon name="chevron.right" size={12} color="#000" />
+          <Text style={{ color: '#000', fontWeight: '700', fontSize: 14 }}>Brackets, scores and picks</Text>
+          <Icon name="arrow.up.right" size={12} color="#000" />
         </View>
       </Press>
 
       {heismanSoon || heismanWinner ? (
-        <Press onPress={() => router.push('/heisman')} scaleTo={0.985} style={st.heisman}>
-          <LinearGradient colors={['#4a3510', '#1a140a']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-          <Shine width={width} delay={1800} strength={0.12} />
+        <Press onPress={() => router.push('/heisman')} scaleTo={0.985} style={st.module}>
+          <View style={[st.modIcon, { borderColor: alpha('#E2B45C', 0.4) }]}><Icon name="trophy.fill" size={20} color="#E2B45C" /></View>
           <View style={{ flex: 1 }}>
-            <Kicker color="#E2B45C">{heismanWinner ? 'Heisman Trophy · 2026' : 'Heisman Watch · tonight'}</Kicker>
-            <Display size={26} style={{ marginTop: 4 }}>{heismanWinner ? `${heismanWinner.name} wins` : '4 finalists. Pick yours.'}</Display>
-            <Text style={st.heisSub} numberOfLines={1}>{FINALISTS.map((f) => f.name.split(' ').slice(-1)[0]).join(' · ')}</Text>
+            <Kicker color="#E2B45C">{heismanWinner ? 'Heisman · 2026' : 'Heisman · tonight 6 PM CT'}</Kicker>
+            <Text style={st.modTitle}>{heismanWinner ? `${heismanWinner.name} wins` : '4 finalists. Pick yours.'}</Text>
+            <Text style={st.modSub} numberOfLines={1}>{FINALISTS.map((f) => f.name.split(' ').slice(-1)[0]).join(' · ')}</Text>
           </View>
-          <Icon name="trophy.fill" size={34} color="#E2B45C" />
+          <Icon name="chevron.right" size={13} color={C.faint} />
         </Press>
       ) : null}
+
+      <View style={st.bento}>
+        <Press onPress={() => router.push('/create')} scaleTo={0.97} style={[st.tile, { flex: 1 }]}>
+          <View style={[st.modIcon, { borderColor: alpha('#FF6A3D', 0.45) }]}><Icon name="paintbrush.fill" size={18} color="#FF6A3D" /></View>
+          <Kicker color="#FF6A3D" style={{ marginTop: 14 }}>Graphic maker</Kicker>
+          <Text style={st.modTitle}>Post your offer</Text>
+          <Text style={st.modSub} numberOfLines={2}>Offers, commits and stat lines with real logos</Text>
+        </Press>
+        <Press onPress={() => router.push('/seven')} scaleTo={0.97} style={[st.tile, { flex: 1 }]}>
+          <View style={[st.modIcon, { borderColor: alpha('#C6FF3D', 0.4) }]}><Text style={st.sevenBig}>7v7</Text></View>
+          <Kicker color="#C6FF3D" style={{ marginTop: 14 }}>Offseason</Kicker>
+          <Text style={st.modTitle}>7on7 circuit</Text>
+          <Text style={st.modSub} numberOfLines={2}>OT7, Pylon 2027 and the Texas state tourney</Text>
+        </Press>
+      </View>
 
       {liveOrUpcoming.length ? (
         <>
@@ -217,30 +248,45 @@ export default function Today() {
 
 const st = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, marginBottom: 14 },
-  date: { color: C.sub, fontSize: 12, fontWeight: '800', letterSpacing: 1.2 },
-  hero: { marginHorizontal: 16, borderRadius: 24, padding: 20, overflow: 'hidden', minHeight: 230, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)', justifyContent: 'space-between' },
-  heroSub: { color: C.sub, fontSize: 14, marginTop: 10, fontWeight: '600' },
-  bigNum: { color: C.gold, fontFamily: F.display, fontSize: 76, lineHeight: 76 },
-  heroBtn: { marginTop: 18, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.gold, paddingHorizontal: 14, height: 38, borderRadius: 19 },
-  heisman: { marginHorizontal: 16, marginTop: 12, borderRadius: 20, padding: 16, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(226,180,92,0.4)' },
+  date: { color: C.sub, fontSize: 11, fontFamily: F.mono, letterSpacing: 0.8 },
+  hero: { marginHorizontal: 16, borderRadius: 18, padding: 18, overflow: 'hidden', backgroundColor: C.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' },
+  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  pulse: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.gold, boxShadow: '0 0 8px rgba(255,197,61,0.9)' },
+  mono: { color: C.sub, fontFamily: F.mono, fontSize: 10.5, letterSpacing: 0.6 },
+  count: { alignItems: 'center', paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: alpha(C.gold, 0.5), backgroundColor: alpha(C.gold, 0.06) },
+  countLbl: { color: C.gold, fontFamily: F.mono, fontSize: 9.5, letterSpacing: 1, marginTop: 2 },
+  stats: { flexDirection: 'row', marginTop: 18, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line, paddingTop: 12 },
+  stat: { flex: 1 },
+  statN: { color: C.text, fontFamily: F.monoBold, fontSize: 17 },
+  statL: { color: C.faint, fontFamily: F.mono, fontSize: 10, letterSpacing: 0.4, marginTop: 2, textTransform: 'uppercase' },
+  module: { marginHorizontal: 16, marginTop: 10, borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
+  modIcon: { width: 40, height: 40, borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg },
+  modTitle: { color: C.text, fontSize: 16, fontWeight: '700', marginTop: 4, letterSpacing: -0.2 },
+  modSub: { color: C.sub, fontSize: 12.5, marginTop: 3, lineHeight: 17 },
+  bento: { flexDirection: 'row', gap: 10, marginHorizontal: 16, marginTop: 10 },
+  tile: { borderRadius: 16, padding: 14, backgroundColor: C.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
+  bigNum: { color: C.gold, fontFamily: F.monoBold, fontSize: 34, lineHeight: 38 },
+  heroBtn: { marginTop: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: C.gold, paddingHorizontal: 14, height: 42, borderRadius: 10 },
+  searchBtn: { width: 34, height: 34, borderRadius: 9, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
+  sevenBig: { color: '#C6FF3D', fontFamily: F.monoBold, fontSize: 13 },
   heisSub: { color: C.sub, fontSize: 13, marginTop: 4, fontWeight: '600' },
   news: { paddingHorizontal: 16, paddingVertical: 13 },
   newsLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
   newsTitle: { color: C.text, fontSize: 15, fontWeight: '700', lineHeight: 20 },
   newsMeta: { color: C.sub, fontSize: 12, marginTop: 4, fontWeight: '600' },
-  panel: { marginHorizontal: 16, backgroundColor: C.surface, borderRadius: 20, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: C.lineSoft },
+  panel: { marginHorizontal: 16, backgroundColor: C.surface, borderRadius: 16, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   teamTile: { width: 128, height: 140, borderRadius: 18, padding: 12, backgroundColor: C.surface, overflow: 'hidden', borderWidth: 1, justifyContent: 'flex-end' },
   teamName: { color: C.text, fontSize: 15, fontWeight: '800', marginTop: 10 },
   teamMeta: { color: C.sub, fontSize: 12, marginTop: 2 },
   empty: { marginHorizontal: 16, flexDirection: 'row', gap: 12, alignItems: 'center', padding: 18, borderRadius: 18, borderWidth: 1, borderStyle: 'dashed', borderColor: C.line },
   emptyText: { color: C.sub, fontSize: 14.5, flex: 1, lineHeight: 20 },
-  signCard: { width: 168, backgroundColor: C.surface, borderRadius: 18, padding: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: C.lineSoft },
-  signRank: { color: C.gold, fontFamily: F.display, fontSize: 30, lineHeight: 32 },
+  signCard: { width: 168, backgroundColor: C.surface, borderRadius: 18, padding: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
+  signRank: { color: C.gold, fontFamily: F.monoBold, fontSize: 15 },
   signName: { color: C.text, fontSize: 16, fontWeight: '800', marginTop: 10, minHeight: 40 },
-  signPos: { color: C.text, fontSize: 11, fontWeight: '800', backgroundColor: C.raised, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 5, overflow: 'hidden' },
+  signPos: { color: C.text, fontSize: 10.5, fontFamily: F.mono, backgroundColor: C.raised, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 5, overflow: 'hidden' },
   signHs: { color: C.sub, fontSize: 12, marginTop: 8 },
   signTo: { color: C.text, fontSize: 12, marginTop: 2, fontWeight: '600' },
-  rival: { borderRadius: 18, padding: 16, overflow: 'hidden', backgroundColor: C.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: C.lineSoft },
+  rival: { borderRadius: 18, padding: 16, overflow: 'hidden', backgroundColor: C.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   rivalSub: { color: C.sub, fontSize: 13, marginTop: 4 },
   foot: { color: C.faint, fontSize: 11.5, lineHeight: 16, paddingHorizontal: 24, marginTop: 34, textAlign: 'center' },
 });
