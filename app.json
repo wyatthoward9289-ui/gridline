@@ -1,23 +1,18 @@
 {
   "expo": {
-    "name": "gridline",
+    "name": "Gridline",
     "slug": "gridline",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "gridline",
     "userInterfaceStyle": "automatic",
-    "ios": {
-      "icon": "./assets/expo.icon"
-    },
     "android": {
+      "package": "com.gridline.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false
+        "backgroundColor": "#1a3cff",
+        "foregroundImage": "./assets/images/icon.png"
+      }
     },
     "web": {
       "output": "server",
@@ -28,15 +23,30 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#0a1f9e",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 120
         }
-      ]
+      ],
+      "expo-video",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Gridline uses your photos to set a profile picture and post clips."
+        }
+      ],
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.gridline.app",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Gridline uses your photos to set a profile picture and post clips."
+      }
     }
   }
 }

@@ -1,56 +1,46 @@
-# Welcome to your Expo app 👋
+# Gridline
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An all-in-one high school football app for iPhone: Clips (a video feed with comments), scores for the schools you follow, school and athlete search, recruiting, rankings, NIL, quizzes and the Gridline Arcade game.
 
-## Get started
+Built with [Expo](https://expo.dev) (SDK 58) and Expo Router.
 
-1. Install dependencies
+## Run it on your iPhone
+
+1. Install **Node.js** (LTS) from https://nodejs.org on your computer.
+2. Install **Expo Go** from the App Store on your iPhone.
+3. In a terminal:
 
    ```bash
+   git clone https://github.com/wyatthoward9289-ui/gridline.git
+   cd gridline
    npm install
-   ```
-
-2. Start the app
-
-   ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+4. Scan the QR code with your iPhone camera. Gridline opens in Expo Go.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Your phone and computer need to be on the same Wi-Fi. If they aren't, run `npx expo start --tunnel`.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## What's in it
 
-## Get a fresh project
+| Folder | What it holds |
+| --- | --- |
+| `src/app/(tabs)` | The five tabs: Clips, Scores, Search, Recruiting, Play |
+| `src/app` | Welcome screens, school, player, game, news, comments, quiz, settings, paywall and arcade screens |
+| `src/components` | Shared pieces: animated school shields, the logo, buttons, rows |
+| `src/data` | School facts, sample players, clips, games and quiz questions |
+| `src/lib` | App state (saved on the phone), colors, Gridline Safety filter, arcade game |
 
-When you're ready, run:
+## About the data
+
+- **Real:** school names, title history, notable alumni and Madden NFL 27 ratings, from public sources (Wikipedia, local news, EA's ratings pages).
+- **Sample:** current high school players (they're minors), scores, posts, NIL deals and ranking order.
+- School shields are generated badges in school colors, not official logos.
+- Gridline+ ($9.99/month) is a free test mode. Real subscriptions need Apple In-App Purchase.
+
+## Checks
 
 ```bash
-npm run reset-project
+npx tsc --noEmit   # type check
+npx expo lint      # lint
 ```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
