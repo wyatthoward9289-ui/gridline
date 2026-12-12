@@ -6,7 +6,7 @@ export type GlyphKind = 'paw' | 'wing' | 'star' | 'bolt' | 'flame' | 'helmet' | 
 
 const RULES: [RegExp, GlyphKind][] = [
   [/irish|shamrock|celtic|green wave/i, 'shamrock'],
-  [/longhorn|bull|ram|steer|buffalo|bison|toro|stag|buck|elephant|herd|ox\b/i, 'horns'],
+  [/longhorn|bull(?!dog)|ram|steer|buffalo|bison|toro|stag|buck|elephant|herd|ox\b/i, 'horns'],
   [/eagle|hawk|falcon|owl|raven|cardinal|jay|oriole|bird|raptor|seahawk|warhawk|thunderbird|firebird|griffin|eaglet|flyer|roadrunner|chaparral|bluebird|ascender/i, 'wing'],
   [/tiger|panther|lion|wildcat|cougar|jaguar|bobcat|bengal|puma|cat|bulldog|wolf|wolves|husk|bear|bruin|grizzl|coyote|fox|dog|hound|whippet|terrier|cub|lobo|bearkat|gator|wolverine|badger|jackrabbit|scorpion|bearcat|rabbit|mustang?s?$/i, 'paw'],
   [/mustang|bronco|colt|stallion|charger|pony|cavalier|lancer|rider|horse|maverick|broncs/i, 'horseshoe'],

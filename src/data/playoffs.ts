@@ -63,7 +63,7 @@ const RAW: Raw[] = [
     cls: '4A', div: 'Division II',
     final: 'Fri, Dec 18 · 3:00 PM',
     qf: ['Brock 34|Graham 27', 'Carthage 42|Gilmer 35', 'West Orange-Stark 63|Madisonville 0', 'Robinson 46|Wimberley 29'],
-    sf: ['Brock|13-1|Carthage|12-1|||Fri 7:00 PM|City Bank Stadium, Forney', 'West Orange-Stark|12-2|Robinson|12-2|||Fri 7:00 PM|Cy-Fair FCU Stadium, Cypress'],
+    sf: ['Brock|13-1|Carthage|12-1|||Fri 7:00 PM|City Bank Stadium, Forney', 'West Orange-Stark|12-2|Robinson|12-2|28|38|Fri 7:00 PM|Cy-Fair FCU Stadium, Cypress'],
   },
   {
     cls: '3A', div: 'Division I',

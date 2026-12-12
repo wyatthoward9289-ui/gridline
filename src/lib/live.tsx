@@ -18,7 +18,7 @@ export type LiveFeed = {
 };
 
 // Results as of this app build.
-export const BUNDLED: LiveFeed = { updatedAt: '2026-12-12T03:50:00Z', games: {} };
+export const BUNDLED: LiveFeed = { updatedAt: '2026-12-12T05:30:00Z', games: {} };
 
 type LiveState = {
   feed: LiveFeed;

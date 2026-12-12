@@ -28,6 +28,8 @@ const GROUPS: { title: string; items: Item[] }[] = [
     items: [
       { label: 'Playoffs', sub: 'Texas UIL brackets and bracket challenge', icon: 'trophy.fill', href: '/playoffs', colors: ['#ff4d1a', '#b3260a'] },
       { label: 'Scores', sub: 'Real playoff results and sample games', icon: 'sportscourt.fill', href: '/scores' },
+      { label: 'Rivalries', sub: 'Massillon-McKinley, Winnersville, Battle of the Lakes', icon: 'flame.fill', href: '/rivalries', colors: ['#ff4d1a', '#b3260a'] },
+      { label: 'Stadium guide', sub: 'AT&T Stadium and Texas playoff sites', icon: 'building.columns.fill', href: '/stadiums' },
     ],
   },
   {

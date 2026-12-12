@@ -38,7 +38,7 @@ export const monogram = (name: string) => {
 };
 
 // Generated crest in the school's colors. Not the official logo: real logos need each school's permission.
-export const SchoolShield = ({ school, size = 44, animate = true }: { school: School; size?: number; animate?: boolean }) => {
+export const SchoolShield = ({ school, size = 44, animate = true }: { school: Pick<School, 'id' | 'name' | 'mascot' | 'colors'>; size?: number; animate?: boolean }) => {
   const reduced = useReducedMotion();
   const lift = useSharedValue(0);
   const [c1, c2raw] = school.colors;

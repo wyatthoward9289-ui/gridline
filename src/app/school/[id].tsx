@@ -142,6 +142,15 @@ export default function SchoolScreen() {
           </Card>
         </PressableScale>
       ) : null}
+      {!school.sample ? (
+        <PressableScale onPress={() => router.push(`/report/${school.id}`)} style={{ marginHorizontal: 16, marginTop: 10 }} accessibilityLabel="Open scouting report">
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <GlyphTile icon="list.bullet.clipboard.fill" size={36} colors={['#17b26a', '#0a6b3e']} />
+            <Text style={{ color: p.ink, fontWeight: '800', flex: 1 }}>Scouting report · print or share</Text>
+            <Text style={{ color: p.mute, fontSize: 20 }}>›</Text>
+          </Card>
+        </PressableScale>
+      ) : null}
 
       <SectionTitle>Alumnis Featured in Video Games</SectionTitle>
       {school.gameAlumni.length ? (

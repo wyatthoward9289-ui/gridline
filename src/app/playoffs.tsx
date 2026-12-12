@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -214,6 +214,9 @@ export default function PlayoffsScreen() {
         <Hud>{b.label} state champion</Hud>
         <Text style={{ color: p.ink, fontSize: 18, fontWeight: '900' }}>{champDone ? (champ.sa! > champ.sb! ? champ.a.name : champ.b.name) : 'To be decided'}</Text>
         <Text style={{ color: p.mute, fontSize: 12 }}>{FINALS_INFO}</Text>
+        <Link href="/stadiums" style={{ color: BRAND.orange, fontSize: 13, fontWeight: '700', marginTop: 4 }}>
+          AT&amp;T Stadium and playoff sites in the stadium guide ›
+        </Link>
       </View>
         </>
       )}
