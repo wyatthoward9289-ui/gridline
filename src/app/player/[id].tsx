@@ -81,7 +81,7 @@ export default function PlayerScreen() {
           <View style={styles.grid}>
             {myClips.map((c) => (
               <View key={c.id} style={styles.tileWrap}>
-              <PressableScale onPress={() => router.push(`/comments/${c.id}`)} style={styles.tile} accessibilityLabel={c.caption}>
+              <PressableScale onPress={() => router.push(`/comments/${c.id}`)} outerStyle={{ width: '100%' }} style={styles.tile} accessibilityLabel={c.caption}>
                 <FieldArt colors={school.colors} num={c.num} compact />
                 <View style={{ padding: 8 }}>
                   <Pill label={c.tag.toUpperCase()} color={BRAND.orange} solid />

@@ -17,12 +17,13 @@ export const tap = () => {
 };
 
 // Pressable that scales down a little when pressed, like native buttons.
-export const PressableScale = ({ style, onPress, children, haptic = true, ...rest }: PressableProps & { style?: StyleProp<ViewStyle>; haptic?: boolean; children: ReactNode }) => {
+export const PressableScale = ({ style, outerStyle, onPress, children, haptic = true, ...rest }: PressableProps & { style?: StyleProp<ViewStyle>; outerStyle?: StyleProp<ViewStyle>; haptic?: boolean; children: ReactNode }) => {
   const scale = useSharedValue(1);
   const anim = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
     <Pressable
       {...rest}
+      style={outerStyle}
       onPressIn={() => scale.set(withSpring(0.96, { duration: 150 }))}
       onPressOut={() => scale.set(withSpring(1, { duration: 200 }))}
       onPress={(e) => {
