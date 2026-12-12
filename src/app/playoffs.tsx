@@ -51,15 +51,16 @@ const GameBox = ({ g }: { g: Game }) => {
   const done = g.status === 'final' && g.sa !== undefined && g.sb !== undefined;
   const aWon = done && g.sa! > g.sb!;
   const live = g.status === 'live';
+  const router = useRouter();
   return (
-    <View style={[styles.box, { backgroundColor: p.card, borderColor: live ? `${BRAND.red}aa` : p.line }]}>
+    <PressableScale onPress={() => router.push(`/playoff/${g.id}`)} haptic={false} accessibilityLabel={`${g.a.name} vs ${g.b.name}: scores and live chat`} style={[styles.box, { backgroundColor: p.card, borderColor: live ? `${BRAND.red}aa` : p.line }]}>
       <TeamLine t={g.a} score={g.sa} won={aWon} done={done} />
       <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: p.line }} />
       <TeamLine t={g.b} score={g.sb} won={done && !aWon} done={done} />
       <Text numberOfLines={1} style={{ color: live ? BRAND.red : done ? p.mute : BRAND.orange, fontFamily: FONT.mono, fontSize: 9.5, letterSpacing: 0.8, marginTop: 3 }}>
         {live ? `LIVE${g.when ? ` · ${g.when}` : ''}` : done ? `FINAL${g.ot ? ' (OT)' : ''}${g.site ? ` · ${g.site}` : ''}` : `${g.when ?? ''}${g.site ? ` · ${g.site}` : ''}`.toUpperCase()}
       </Text>
-    </View>
+    </PressableScale>
   );
 };
 

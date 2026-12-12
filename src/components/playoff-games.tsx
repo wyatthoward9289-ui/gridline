@@ -23,7 +23,7 @@ export const PlayoffGames = () => {
           const done = g.status === 'final' && g.sa !== undefined && g.sb !== undefined;
           const aWon = done && g.sa! > g.sb!;
           return (
-            <PressableScale key={g.id} onPress={() => router.push('/playoffs')} haptic={false} style={[styles.row, { borderTopColor: p.line }]} accessibilityLabel={`${b.label}: ${g.a.name} vs ${g.b.name}`}>
+            <PressableScale key={g.id} onPress={() => router.push(`/playoff/${g.id}`)} haptic={false} style={[styles.row, { borderTopColor: p.line }]} accessibilityLabel={`${b.label}: ${g.a.name} vs ${g.b.name}`}>
               <Text style={{ width: 46, color: p.mute, fontFamily: FONT.mono, fontSize: 10.5 }}>{b.label.replace(' Division ', ' D')}</Text>
               <View style={{ flex: 1, gap: 1 }}>
                 {[
