@@ -74,6 +74,7 @@ const RootStackInner = ({ ready, onboarded }: { ready: boolean; onboarded: boole
           <Stack.Screen name="playoffs" options={{ title: 'Playoffs' }} />
           <Stack.Screen name="camps" options={{ title: 'Camps & showcases' }} />
           <Stack.Screen name="recruiting-calendar" options={{ title: 'Recruiting calendar' }} />
+          <Stack.Screen name="recruits" options={{ title: 'Top recruits' }} />
           <Stack.Screen name="stadiums" options={{ title: 'Stadium guide' }} />
           <Stack.Screen name="rivalries" options={{ title: 'Rivalries' }} />
           <Stack.Screen name="report/[id]" options={{ title: 'Scouting report' }} />

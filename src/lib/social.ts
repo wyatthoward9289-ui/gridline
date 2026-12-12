@@ -129,3 +129,44 @@ export async function reportScore(input: { game_id: string; score_a: number; sco
   const { error } = await supabase.from('score_reports').insert(input);
   if (error) throw error;
 }
+
+// Clips people post by pasting a TikTok, YouTube or Hudl link. Everyone sees them, newest first.
+export type ClipPost = { id: number; user_id: string; display_name: string; school_id: string; tag: string; caption: string; source: 'youtube' | 'tiktok' | 'hudl'; url: string; video_id: string; created_at: string };
+
+export function useClipPosts() {
+  const [posts, setPosts] = useState<ClipPost[]>([]);
+  useEffect(() => {
+    let alive = true;
+    supabase
+      .from('clip_posts')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(200)
+      .then(({ data }) => alive && data && setPosts(data as ClipPost[]));
+    const channel = supabase
+      .channel('clip-posts')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'clip_posts' }, ({ new: m }) =>
+        setPosts((old) => (old.some((x) => x.id === (m as ClipPost).id) ? old : [m as ClipPost, ...old])),
+      )
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'clip_posts' }, ({ old: m }) =>
+        setPosts((old) => old.filter((x) => x.id !== (m as Partial<ClipPost>).id)),
+      )
+      .subscribe();
+    return () => {
+      alive = false;
+      supabase.removeChannel(channel);
+    };
+  }, []);
+  return posts;
+}
+
+export async function postClipLink(input: { school_id: string; tag: string; caption: string; source: string; url: string; video_id: string }) {
+  const { data, error } = await supabase.from('clip_posts').insert(input).select().single();
+  if (error) throw error;
+  return data as ClipPost;
+}
+
+export async function deleteClipPost(id: number) {
+  const { error } = await supabase.from('clip_posts').delete().eq('id', id);
+  if (error) throw error;
+}

@@ -35,6 +35,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
   {
     title: 'Rankings',
     items: [
+      { label: 'Top recruits', sub: 'Real class of 2027 top 100, national and by state', icon: 'star.fill', href: '/recruits', colors: ['#2f6bff', '#1d4ed8'] },
       { label: 'National Top 100', sub: 'HSFA 300 and SI Power 25', icon: 'chart.bar.fill', href: '/rankings?list=H300' },
       { label: 'State rankings', sub: 'Every state with ranked teams', icon: 'list.number', href: '/rankings?list=TX' },
       { label: 'Compare schools', sub: 'Side by side', icon: 'scalemass.fill', href: '/compare' },

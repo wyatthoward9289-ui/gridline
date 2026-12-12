@@ -3,11 +3,12 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PlayerRow, SchoolRow } from '@/components/rows';
+import { SchoolRow } from '@/components/rows';
 import { SchoolShield } from '@/components/school-shield';
-import { Card, CollegeBadge, Note, Pill, PressableScale, SectionTitle, Segmented, TabHeader } from '@/components/ui';
-import { COMMITS, NIL_DEALS, PLAYERS, playerById, schoolById, SCHOOLS, stateLabel } from '@/data';
+import { Card, CollegeBadge, Note, Pill, PressableScale, SectionTitle, Segmented, Stars, TabHeader } from '@/components/ui';
+import { NIL_DEALS, PLAYERS, playerById, SCHOOLS, stateLabel } from '@/data';
 import { CAMPS, CLASS_RANKINGS, CLASS_RANKINGS_SOURCE, KEY_DATES, daysUntil, fmtShort, periodOn, todayIso } from '@/data/recruiting-info';
+import { posLabel, RECRUITS, starsFor } from '@/data/recruits';
 import { RANK_SOURCES, rankShort, stateRankings } from '@/data/schools-ranked';
 import { useStore } from '@/lib/store';
 import { BRAND, usePalette } from '@/lib/theme';
@@ -52,9 +53,8 @@ export default function RecruitingScreen() {
   const p = usePalette();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { scout } = useStore();
+  const { scout, homeState } = useStore();
   const [mode, setMode] = useState<Mode>('recruiting');
-  const ranked = [...PLAYERS].sort((a, b) => b.rating - a.rating);
   const boardIds = Object.keys(scout);
   const national = stateRankings(SCHOOLS, 'H300');
 
@@ -74,33 +74,43 @@ export default function RecruitingScreen() {
         {mode === 'recruiting' ? (
           <>
             <RecruitingHub />
-            <SectionTitle kicker="Sample players" right={<Pill label="SAMPLE" color="#8a8fa3" />}>Latest commits</SectionTitle>
+            <SectionTitle kicker="ESPN · Class of 2027" right={<Text onPress={() => router.push('/recruits')} style={{ color: BRAND.blue, fontWeight: '800' }}>Top 100 ›</Text>}>Top recruits</SectionTitle>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
-              {COMMITS.map(([pid, college, when]) => {
-                const pl = playerById(pid);
-                return (
-                  <PressableScale key={pid} onPress={() => router.push(`/player/${pid}`)}>
-                    <Card style={{ width: 170, gap: 8 }}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                        <CollegeBadge college={college} size={38} />
-                        <Text style={{ color: BRAND.green, fontWeight: '900', fontSize: 12 }}>COMMITTED</Text>
-                      </View>
-                      <Text style={{ color: p.ink, fontWeight: '800', fontSize: 15 }} numberOfLines={1}>
-                        {pl.name}
-                      </Text>
-                      <Text style={{ color: p.mute, fontSize: 12.5 }}>
-                        {pl.pos} · {schoolById(pl.school).name} → {college}
-                      </Text>
-                      <Text style={{ color: p.mute, fontSize: 12 }}>{when}</Text>
-                    </Card>
-                  </PressableScale>
-                );
-              })}
+              {RECRUITS.filter((r) => r.rank > 0 && r.rank <= 12).sort((a, b) => a.rank - b.rank).map((r) => (
+                <PressableScale key={r.name} onPress={() => router.push('/recruits')} accessibilityLabel={`${r.name}, number ${r.rank}`}>
+                  <Card style={{ width: 176, gap: 6 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <Text style={{ color: BRAND.orange, fontWeight: '900', fontSize: 20 }}>#{r.rank}</Text>
+                      {r.college ? <CollegeBadge college={r.college} size={34} /> : null}
+                    </View>
+                    <Text style={{ color: p.ink, fontWeight: '800', fontSize: 15 }} numberOfLines={1}>
+                      {r.name}
+                    </Text>
+                    <Text style={{ color: p.mute, fontSize: 12.5 }} numberOfLines={1}>
+                      {posLabel(r.pos)} · {r.city}, {r.st}
+                    </Text>
+                    <Stars n={starsFor(r.grade)} />
+                    <Text style={{ color: r.status === 'Signed' ? BRAND.green : BRAND.blue, fontSize: 11, fontWeight: '900' }} numberOfLines={1}>
+                      {r.college ? `${r.status === 'Signed' ? 'SIGNED' : 'COMMITTED'} · ${r.college}` : 'UNCOMMITTED'}
+                    </Text>
+                  </Card>
+                </PressableScale>
+              ))}
             </ScrollView>
-            <SectionTitle right={<Text style={{ color: p.mute, fontWeight: '700' }}>Class of 2027–28</Text>}>Top prospects</SectionTitle>
-            {ranked.map((pl, i) => (
-              <PlayerRow key={pl.id} player={pl} rank={i + 1} />
-            ))}
+            <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, marginTop: 12 }}>
+              <PressableScale outerStyle={{ flex: 1 }} onPress={() => router.push('/recruits')}>
+                <Card style={{ gap: 2 }}>
+                  <Text style={{ color: p.ink, fontWeight: '900', fontSize: 16 }}>National top 100</Text>
+                  <Text style={{ color: p.mute, fontSize: 12.5 }}>Filter by position</Text>
+                </Card>
+              </PressableScale>
+              <PressableScale outerStyle={{ flex: 1 }} onPress={() => router.push(`/recruits?st=${homeState}`)}>
+                <Card style={{ gap: 2 }}>
+                  <Text style={{ color: p.ink, fontWeight: '900', fontSize: 16 }}>Top 100 by state</Text>
+                  <Text style={{ color: p.mute, fontSize: 12.5 }}>Starts with {homeState}</Text>
+                </Card>
+              </PressableScale>
+            </View>
             <SectionTitle>Your scout board</SectionTitle>
             {boardIds.length ? (
               boardIds.map((id) => (

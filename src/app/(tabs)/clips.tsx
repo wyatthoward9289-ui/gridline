@@ -9,7 +9,10 @@ import { Image } from 'expo-image';
 import * as WebBrowser from 'expo-web-browser';
 
 import { TeamArt } from '@/components/team-art';
+import { LinkPlayer } from '@/components/link-player';
 import { YouTubePlayer } from '@/components/youtube-player';
+import { SOURCE_NAME } from '@/lib/clip-links';
+import { useClipPosts } from '@/lib/social';
 import { ytThumb, ytWatch } from '@/data/highlights';
 import { fmtShort } from '@/data/recruiting-info';
 import { Icon } from '@/components/icon';
@@ -62,11 +65,15 @@ const ClipCard = memo(function ClipCard({ clip, height, active, bottomPad }: { c
       ) : (
         <TeamArt school={school} big={`#${clip.num}`} tag={`${clip.tag.toUpperCase()} // ${school.name.toUpperCase()}`} animate={active} seed={clip.id.length + clip.num.length} />
       )}
-      {clip.yt ? <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.45)' }]} /> : null}
+      {clip.yt || clip.link ? <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.45)' }]} /> : null}
       <Pressable style={StyleSheet.absoluteFill} onPress={onSurfacePress} accessibilityLabel="Double tap to like" />
       {clip.yt ? (
         <View style={[styles.ytWrap, { top: height * 0.28 }]}>
           <YouTubePlayer id={clip.yt} active={active} />
+        </View>
+      ) : clip.link ? (
+        <View style={[styles.ytWrap, { top: height * 0.12, paddingHorizontal: 40 }]}>
+          <LinkPlayer link={clip.link} active={active} tall={clip.link.source === 'tiktok'} />
         </View>
       ) : null}
       <Animated.View pointerEvents="none" style={[styles.bigHeart, heartStyle]}>
@@ -81,10 +88,12 @@ const ClipCard = memo(function ClipCard({ clip, height, active, bottomPad }: { c
           <Icon name={isLiked ? 'heart.fill' : 'heart'} size={30} color={isLiked ? BRAND.orange : '#fff'} />
           <Text style={styles.railText}>{formatCount(clip.likes + (isLiked ? 1 : 0))}</Text>
         </PressableScale>
+{clip.cloudId ? null : (
         <PressableScale onPress={() => router.push(`/comments/${clip.id}`)} accessibilityLabel="Comments" style={styles.railBtn}>
           <Icon name="bubble.right.fill" size={28} />
           <Text style={styles.railText}>{visibleComments}</Text>
         </PressableScale>
+        )}
         <PressableScale
           onPress={() => Share.share({ message: `${clip.caption} (via Gridline)` }).catch(() => {})}
           accessibilityLabel="Share"
@@ -114,6 +123,10 @@ const ClipCard = memo(function ClipCard({ clip, height, active, bottomPad }: { c
         {clip.yt ? (
           <Text onPress={() => WebBrowser.openBrowserAsync(ytWatch(clip.yt!)).catch(() => {})} style={[styles.sound, { textDecorationLine: 'underline' }]} numberOfLines={1}>
             ▶ Watch on YouTube · {clip.user}
+          </Text>
+        ) : clip.link ? (
+          <Text onPress={() => WebBrowser.openBrowserAsync(clip.link!.url).catch(() => {})} style={[styles.sound, { textDecorationLine: 'underline' }]} numberOfLines={1}>
+            ▶ Open on {SOURCE_NAME[clip.link.source]} · posted by {clip.user}
           </Text>
         ) : (
           <Text style={styles.sound} numberOfLines={1}>
@@ -156,7 +169,18 @@ const NewsFeed = ({ top, bottom }: { top: number; bottom: number }) => {
 export default function ClipsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { clips, follows, homeState } = useStore();
+  const { clips: localClips, follows, homeState } = useStore();
+  const posts = useClipPosts();
+  const clips = useMemo<Clip[]>(
+    () => [
+      ...posts.map((x) => ({
+        id: `post-${x.id}`, cloudId: x.id, user: x.display_name || 'Gridline fan', school: x.school_id, tag: x.tag, num: '', caption: x.caption, likes: 0, comments: [],
+        sound: `Posted from ${SOURCE_NAME[x.source]}`, ...(x.source === 'youtube' && x.video_id ? { yt: x.video_id } : { link: { source: x.source, url: x.url, videoId: x.video_id } }),
+      })),
+      ...localClips,
+    ],
+    [posts, localClips],
+  );
   const [feed, setFeed] = useState<Feed>('foryou');
   const [height, setHeight] = useState(0);
   const [activeId, setActiveId] = useState<string | null>(null);

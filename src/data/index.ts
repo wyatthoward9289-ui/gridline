@@ -202,6 +202,7 @@ export type Clip = {
   id: string; user: string; school: string; tag: string; num: string; caption: string; likes: number;
   comments: Comment[]; sound: string; verified?: boolean; sample?: boolean; videoUri?: string; playerId?: string; mine?: boolean;
   yt?: string; date?: string; len?: string; // real YouTube highlight
+  link?: { source: 'youtube' | 'tiktok' | 'hudl'; url: string; videoId: string }; cloudId?: number; // posted from a link
 };
 // Real highlight videos as feed clips (see highlights.ts).
 export const REAL_CLIPS: Clip[] = HIGHLIGHTS.map((h) => ({
