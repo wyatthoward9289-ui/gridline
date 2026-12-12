@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
-import { C, F } from '@/lib/theme';
+import { C, F, alpha } from '@/lib/theme';
 
 export type TickerItem = { tag: string; text: string; strong?: boolean };
 
@@ -43,7 +43,7 @@ const st = StyleSheet.create({
   wrap: { height: 38, overflow: 'hidden', borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: C.line, backgroundColor: '#0B0C0F', justifyContent: 'center', marginBottom: 14 },
   row: { flexDirection: 'row', alignItems: 'center' },
   item: { flexDirection: 'row', alignItems: 'center', paddingLeft: 14 },
-  tag: { color: C.gold, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,197,61,0.5)', fontFamily: F.mono, fontSize: 10, letterSpacing: 0.6, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, overflow: 'hidden', marginRight: 8 },
+  tag: { color: C.gold, borderWidth: StyleSheet.hairlineWidth, borderColor: alpha(C.gold, 0.5), fontFamily: F.mono, fontSize: 10, letterSpacing: 0.6, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, overflow: 'hidden', marginRight: 8 },
   text: { color: C.sub, fontFamily: F.mono, fontSize: 12.5, letterSpacing: 0.3 },
   dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: C.line, marginLeft: 14 },
 });

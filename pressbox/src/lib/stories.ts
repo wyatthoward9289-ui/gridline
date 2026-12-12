@@ -1,5 +1,6 @@
 import { allGames, db, listName, playoffRun, posLabel, rankingList, recordOf, recruitsFor, school, starsFor, type Game, type School } from '@/data';
 import { FINALISTS, HEISMAN } from '@/data/heisman';
+import { C } from '@/lib/theme';
 
 // Stories are built only from real data already in the app: ranks, playoff games, recruits, alumni.
 export type Slide =
@@ -33,7 +34,7 @@ export const finalsStory = (): Story => {
   return {
     id: 'finals',
     title: 'Title week',
-    ring: '#FFC53D',
+    ring: C.gold,
     icon: 'trophy',
     slides: finals.map(({ game, bracket }) => {
       const sa = school(game.a.schoolId) ?? school(game.b.schoolId);

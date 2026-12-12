@@ -7,7 +7,7 @@ import { Chips, Display, Kicker, Press } from '@/components/ui';
 import { db } from '@/data';
 import { CHAMP_SOURCES, CHAMPS_2025 } from '@/data/champions';
 import { Icon } from '@/components/ui';
-import { C } from '@/lib/theme';
+import { C, alpha } from '@/lib/theme';
 
 export default function Playoffs() {
   const [id, setId] = useState(db.brackets[0]?.id);
@@ -73,7 +73,7 @@ export default function Playoffs() {
 }
 const st = StyleSheet.create({
   lead: { color: C.sub, fontSize: 14.5, lineHeight: 20, marginTop: 8 },
-  champ: { marginHorizontal: 16, marginBottom: 6, flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14, borderRadius: 16, backgroundColor: 'rgba(255,197,61,0.08)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,197,61,0.35)' },
+  champ: { marginHorizontal: 16, marginBottom: 6, flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14, borderRadius: 16, backgroundColor: alpha(C.gold, 0.08), borderWidth: StyleSheet.hairlineWidth, borderColor: alpha(C.gold, 0.35) },
   champText: { color: C.text, fontSize: 14.5, fontWeight: '700', marginTop: 3 },
   panel: { marginHorizontal: 16, backgroundColor: C.surface, borderRadius: 18, overflow: 'hidden' },
   cRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },

@@ -1,3 +1,5 @@
+import { savedAccent } from './accent';
+
 // Pressbox design tokens: near-black, hairlines, Geist + Geist Mono, one gold accent. Schools bring their own colors.
 export const C = {
   bg: '#050607',
@@ -8,12 +10,24 @@ export const C = {
   text: '#F2F3F5',
   sub: '#9AA1AB',
   faint: '#5E6570',
-  gold: '#FFC53D',
+  gold: savedAccent() ?? '#FFC53D',
   goldDeep: '#C79100',
   live: '#FF453A',
   win: '#34C759',
   chalk: '#F2F3F5',
 };
+
+// Accent colors people can pick in the welcome flow.
+export const ACCENTS: [string, string][] = [
+  ['Gold', '#FFC53D'],
+  ['Burnt orange', '#E8772E'],
+  ['Volt', '#C6FF3D'],
+  ['Ice', '#5AC8FA'],
+  ['Mint', '#3DF5A6'],
+  ['Flame', '#FF5A4E'],
+  ['Violet', '#A78BFA'],
+  ['Chalk', '#F2F3F5'],
+];
 
 export const F = {
   display: 'Geist_800ExtraBold',

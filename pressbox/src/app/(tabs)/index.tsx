@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useEffect, useMemo } from 'react';
+import { Fragment, useEffect, useMemo, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,18 +15,29 @@ import { CollegeLogo, Display, Icon, Kicker, Press, SchoolLogo, SectionTitle, St
 import { allGames, daysUntil, db, listName, posLabel, rankingList, RECRUITS, school, starsFor, STATE_NAME, todayIso } from '@/data';
 import { ago, useHeadlines } from '@/lib/news';
 import { useStore } from '@/lib/store';
+import { sectionOrder } from '@/lib/sections';
 import * as WebBrowser from 'expo-web-browser';
 import { C, F, alpha, ink, paint } from '@/lib/theme';
 
 const FINALS_START = '2026-12-16';
+const TOOLS: [string, string, string][] = [
+  ['Player card', 'qrcode', '/card'],
+  ['Eligibility', 'checklist', '/eligibility'],
+  ['Combine', 'stopwatch.fill', '/combine'],
+  ['Scout grades', 'scope', '/grades'],
+  ['Coach emails', 'envelope.fill', '/emails'],
+  ['College fit', 'graduationcap.fill', '/fit'],
+  ["Pick'em league", 'person.3.fill', '/league'],
+  ['Card collection', 'rectangle.stack.fill', '/collection'],
+];
 
 export default function Today() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const { following, homeState, onboarded } = useStore();
+  const { following, homeState, welcome2, role, hidden } = useStore();
   useEffect(() => {
-    if (!onboarded) setTimeout(() => router.push('/onboarding'), 50);
-  }, [onboarded]);
+    if (!welcome2) setTimeout(() => router.push('/onboarding'), 50);
+  }, [welcome2]);
 
   const games = useMemo(() => allGames(), []);
   const news = useHeadlines(6);
@@ -56,25 +67,13 @@ export default function Today() {
     ...liveOrUpcoming.map(({ game: g }) => ({ tag: 'TODAY', text: `${g.a.name.toUpperCase()} vs ${g.b.name.toUpperCase()}${g.when ? ` · ${g.when.toUpperCase()}` : ''}` })),
   ];
 
-  return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
-      <View style={st.top}>
-        <Wordmark size={30} />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Text style={st.date}>{dateLabel}</Text>
-          <Press onPress={() => router.push('/(tabs)/search')} hitSlop={10} style={st.searchBtn}>
-            <Icon name="magnifyingglass" size={17} color={C.text} />
-          </Press>
-        </View>
-      </View>
-      <Ticker items={ticker} />
-      <StoryRow />
-      <View style={{ height: 16 }} />
-
+  const blocks: Record<string, ReactNode> = {
+    title: (
+      <>
       {/* Hero: championship week */}
       <Press onPress={() => router.push('/playoffs')} scaleTo={0.985} style={st.hero}>
         <GridBg width={width} height={260} />
-        <LinearGradient colors={['rgba(255,197,61,0.10)', 'transparent']} start={{ x: 1, y: 0 }} end={{ x: 0.2, y: 0.9 }} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={[alpha(C.gold, 0.10), 'transparent']} start={{ x: 1, y: 0 }} end={{ x: 0.2, y: 0.9 }} style={StyleSheet.absoluteFill} />
         <View style={st.heroTop}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <View style={st.pulse} />
@@ -105,7 +104,10 @@ export default function Today() {
           <Icon name="arrow.up.right" size={12} color="#000" />
         </View>
       </Press>
-
+      </>
+    ),
+    heisman: (
+      <>
       {heismanSoon || heismanWinner ? (
         <Press onPress={() => router.push('/heisman')} scaleTo={0.985} style={st.module}>
           <View style={[st.modIcon, { borderColor: alpha('#E2B45C', 0.4) }]}><Icon name="trophy.fill" size={20} color="#E2B45C" /></View>
@@ -117,7 +119,10 @@ export default function Today() {
           <Icon name="chevron.right" size={13} color={C.faint} />
         </Press>
       ) : null}
-
+      </>
+    ),
+    tools: (
+      <>
       <View style={st.bento}>
         <Press onPress={() => router.push('/create')} scaleTo={0.97} style={[st.tile, { flex: 1 }]}>
           <View style={[st.modIcon, { borderColor: alpha('#FF6A3D', 0.45) }]}><Icon name="paintbrush.fill" size={18} color="#FF6A3D" /></View>
@@ -147,7 +152,18 @@ export default function Today() {
           <Text style={st.modSub} numberOfLines={2}>Every state, plus how to stay eligible</Text>
         </Press>
       </View>
-
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 8, marginTop: 10 }}>
+        {TOOLS.map(([label, icon, href]) => (
+          <Press key={href} onPress={() => router.push(href as never)} scaleTo={0.95} style={st.toolChip}>
+            <Icon name={icon as never} size={14} color={C.gold} />
+            <Text style={st.toolText}>{label}</Text>
+          </Press>
+        ))}
+      </ScrollView>
+      </>
+    ),
+    games: (
+      <>
       {liveOrUpcoming.length ? (
         <>
           <SectionTitle title="Semifinal Saturday" action="All games" onAction={() => router.push('/playoffs')} />
@@ -166,7 +182,10 @@ export default function Today() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}>
         {recentFinals.map(({ game, bracket }) => <GameCard key={game.id} g={game} label={`${bracket.label.replace('Division ', 'Div. ')} semi`} width={240} />)}
       </ScrollView>
-
+      </>
+    ),
+    headlines: (
+      <>
       {news.length ? (
         <>
           <SectionTitle title="Headlines" />
@@ -180,7 +199,10 @@ export default function Today() {
           </View>
         </>
       ) : null}
-
+      </>
+    ),
+    teams: (
+      <>
       {/* Your teams */}
       <SectionTitle title="Your teams" action={mine.length ? 'Edit' : 'Pick teams'} onAction={() => router.push('/(tabs)/search')} />
       {mine.length ? (
@@ -200,17 +222,26 @@ export default function Today() {
           <Text style={st.emptyText}>Follow schools to see their games, rank moves and recruits here.</Text>
         </Press>
       )}
-
+      </>
+    ),
+    national: (
+      <>
       <SectionTitle title="National top 10" action="HSFA 300" onAction={() => router.push({ pathname: '/(tabs)/rankings', params: { list: 'H300' } })} />
       <View style={st.panel}>
         {top.map(({ school: s, rank, record }) => <RankRow key={s.id} s={s} rank={rank} record={record} />)}
       </View>
-
+      </>
+    ),
+    state: (
+      <>
       <SectionTitle title={`${STATE_NAME[stateKey]} top 5`} action="Full list" onAction={() => router.push({ pathname: '/(tabs)/rankings', params: { list: stateKey } })} />
       <View style={st.panel}>
         {stateTop.map(({ school: s, rank, record }) => <RankRow key={s.id} s={s} rank={rank} record={record} />)}
       </View>
-
+      </>
+    ),
+    signed: (
+      <>
       <SectionTitle title="Signed in December" action="Class of 2027" onAction={() => router.push('/(tabs)/recruits')} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }}>
         {signed.map((r) => {
@@ -232,7 +263,10 @@ export default function Today() {
           );
         })}
       </ScrollView>
-
+      </>
+    ),
+    rivalries: (
+      <>
       <SectionTitle title="Rivalries" />
       <View style={{ paddingHorizontal: 20, gap: 10 }}>
         {db.rivalries.map((r) => (
@@ -244,7 +278,10 @@ export default function Today() {
           </Press>
         ))}
       </View>
-
+      </>
+    ),
+    calendar: (
+      <>
       {period ? (
         <>
           <SectionTitle title="Recruiting calendar" action="Full calendar" onAction={() => router.push('/calendar')} />
@@ -255,6 +292,30 @@ export default function Today() {
           </Press>
         </>
       ) : null}
+      </>
+    ),
+  };
+  const order = sectionOrder(role, hidden);
+
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
+      <View style={st.top}>
+        <Wordmark size={30} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Text style={st.date}>{dateLabel}</Text>
+          <Press onPress={() => router.push({ pathname: '/onboarding', params: { edit: '1' } })} hitSlop={10} style={st.searchBtn}>
+            <Icon name="slider.horizontal.3" size={16} color={C.text} />
+          </Press>
+          <Press onPress={() => router.push('/(tabs)/search')} hitSlop={10} style={st.searchBtn}>
+            <Icon name="magnifyingglass" size={17} color={C.text} />
+          </Press>
+        </View>
+      </View>
+      <Ticker items={ticker} />
+      <StoryRow />
+      <View style={{ height: 16 }} />
+
+      {order.map((k) => <Fragment key={k}>{blocks[k]}</Fragment>)}
 
       <Text style={st.foot}>Rankings: High School On SI and High School Football America. Recruits: ESPN class of 2027. Scores: UIL and High School Football America. Updated {db.updated}.</Text>
     </ScrollView>
@@ -266,7 +327,7 @@ const st = StyleSheet.create({
   date: { color: C.sub, fontSize: 11, fontFamily: F.mono, letterSpacing: 0.8 },
   hero: { marginHorizontal: 16, borderRadius: 18, padding: 18, overflow: 'hidden', backgroundColor: C.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  pulse: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.gold, boxShadow: '0 0 8px rgba(255,197,61,0.9)' },
+  pulse: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.gold, boxShadow: `0 0 8px ${alpha(C.gold, 0.9)}` },
   mono: { color: C.sub, fontFamily: F.mono, fontSize: 10.5, letterSpacing: 0.6 },
   count: { alignItems: 'center', paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: alpha(C.gold, 0.5), backgroundColor: alpha(C.gold, 0.06) },
   countLbl: { color: C.gold, fontFamily: F.mono, fontSize: 9.5, letterSpacing: 1, marginTop: 2 },
@@ -303,5 +364,7 @@ const st = StyleSheet.create({
   signTo: { color: C.text, fontSize: 12, marginTop: 2, fontWeight: '600' },
   rival: { borderRadius: 18, padding: 16, overflow: 'hidden', backgroundColor: C.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   rivalSub: { color: C.sub, fontSize: 13, marginTop: 4 },
+  toolChip: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 12, height: 36, borderRadius: 10, backgroundColor: C.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
+  toolText: { color: C.text, fontSize: 13, fontWeight: '600' },
   foot: { color: C.faint, fontSize: 11.5, lineHeight: 16, paddingHorizontal: 24, marginTop: 34, textAlign: 'center' },
 });

@@ -5,6 +5,11 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 export type Tier = 'Must get' | 'High' | 'Watch';
 export type BoardItem = { id: string; tier: Tier; note: string; added: string };
 export type Pick = { gameId: string; team: 'a' | 'b' };
+export type Role = 'player' | 'scout' | 'fan' | 'parent' | 'coach';
+export type CombineEntry = { id: string; name: string; pos: string; forty?: number; shuttle?: number; vert?: number; broad?: number; bench?: number; date: string };
+export type Grade = { name: string; pos: string; traits: Record<string, number>; note: string; updated: string };
+export type Elig = { div: 'I' | 'II'; counts: Record<string, number>; gpa: string; early: number };
+export type PlayerCard = { name: string; school: string; pos: string; gradYear: string; gpa: string; film: string; handle: string; forty: string; offers: string };
 type State = {
   onboarded: boolean;
   homeState: string;
@@ -14,6 +19,18 @@ type State = {
   favoriteCollege?: string;
   heismanPick?: string;
   reminders?: string[];
+  welcome2?: boolean;
+  role?: Role;
+  gradYear?: string;
+  position?: string;
+  hidden?: string[];
+  alerts?: boolean;
+  combine?: CombineEntry[];
+  grades?: Record<string, Grade>;
+  elig?: Elig;
+  card?: PlayerCard;
+  checkins?: string[];
+  league?: { name: string; friends: { name: string; code: string }[] };
 };
 const DEFAULT: State = { onboarded: false, homeState: 'TX', following: [], board: [], picks: {} };
 const KEY = 'pressbox.v1';

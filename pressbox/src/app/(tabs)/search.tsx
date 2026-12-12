@@ -97,6 +97,15 @@ export default function Search() {
               ['7on7', 'bolt.fill', '/seven'],
               ['Awards', 'rosette', '/awards'],
               ['Graphic maker', 'paintbrush.fill', '/create'],
+              ['Player card', 'qrcode', '/card'],
+              ['Eligibility', 'checklist', '/eligibility'],
+              ['Combine', 'stopwatch.fill', '/combine'],
+              ['Scout grades', 'scope', '/grades'],
+              ['Coach emails', 'envelope.fill', '/emails'],
+              ['College fit', 'graduationcap.fill', '/fit'],
+              ["Pick'em league", 'person.3.fill', '/league'],
+              ['Collection', 'rectangle.stack.fill', '/collection'],
+              ['Customize', 'slider.horizontal.3', '/onboarding?edit=1'],
             ] as [string, string, string][]).map(([l, i, href]) => (
               <Press key={l} onPress={() => router.push(href as never)} style={st.quickBtn}>
                 <Icon name={i as never} size={18} color={C.gold} />

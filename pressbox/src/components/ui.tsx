@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { memo, type ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type PressableProps, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { collegeColor, collegeLogoSrc, schoolLogoSrc } from '@/data/logo-map';
@@ -41,7 +41,7 @@ export const Press = ({ style, onPress, children, haptic = true, scaleTo = 0.97,
 const WEB_GLYPH: Record<string, string> = {
   'chevron.right': '›', 'chevron.left': '‹', 'star.fill': '★', star: '☆', 'xmark': '×', plus: '+', checkmark: '✓', 'magnifyingglass': '⌕',
   'square.and.arrow.up': '↑', sparkles: '✦', house: '⌂', 'house.fill': '⌂', 'bolt.fill': 'ϟ', rosette: '✪', 'paintbrush.fill': '✎', photo: '▣', 'crown.fill': '♛', 'trophy': '♛', 'bell': '◦', 'map': '⌖', 'map.fill': '⌖', 'calendar.badge.plus': '▦', 'checkmark.seal.fill': '✓', 'arrow.up.right.square': '↗', 'play.fill': '▶', 'bookmark.fill': '■', bookmark: '□', 'bell.fill': '•', 'calendar': '▦', 'mappin.and.ellipse': '⌖',
-  'arrow.up': '▲', 'arrow.down': '▼', 'trophy.fill': '♛', 'sportscourt.fill': '▭', 'person.fill': '●', 'flame.fill': '▲', 'arrow.up.right': '↗', 'dollarsign.circle.fill': '$', 'figure.run': '➚', 'camera.fill': '◉', signature: '✍', 'tshirt.fill': '▽', 'megaphone.fill': '◁', 'person.2.fill': '⚇',
+  'arrow.up': '▲', 'arrow.down': '▼', 'trophy.fill': '♛', 'sportscourt.fill': '▭', 'person.fill': '●', 'flame.fill': '▲', 'arrow.up.right': '↗', 'dollarsign.circle.fill': '$', 'figure.run': '➚', 'camera.fill': '◉', signature: '✍', 'tshirt.fill': '▽', 'megaphone.fill': '◁', 'person.2.fill': '⚇', 'binoculars.fill': '⊙', 'clipboard.fill': '▤', 'arrow.right': '→', 'doc.on.doc': '⧉', 'lock.fill': '⚿', 'sun.max.fill': '☀', 'cloud.fog.fill': '☁', 'cloud.rain.fill': '☂', snowflake: '❄', 'cloud.bolt.fill': 'ϟ', 'qrcode': '▦', 'envelope.fill': '✉', 'stopwatch.fill': '◷', 'checklist': '☑', 'scope': '◎', 'cloud.sun.fill': '☀', 'person.3.fill': '⚇', 'rectangle.stack.fill': '▤', 'slider.horizontal.3': '≡',
   'line.3.horizontal.decrease': '≡', 'ellipsis': '…', 'heart.fill': '♥', 'list.number': '#', 'gamecontroller.fill': '◆', 'graduationcap.fill': '▲', 'building.columns.fill': '▥',
 };
 export const Icon = ({ name, size = 18, color = C.text, weight = 'semibold' }: { name: SymbolViewProps['name'] & string; size?: number; color?: string; weight?: SymbolViewProps['weight'] }) =>
@@ -173,3 +173,20 @@ export const Avatar = memo(({ uri, name, size = 40, ring }: { uri?: string; name
     )}
   </View>
 ));
+
+// Labeled text field in the Pressbox style.
+export const Field = ({ label, value, onChange, placeholder, keyboard, style, multiline }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; keyboard?: 'default' | 'decimal-pad' | 'number-pad' | 'url' | 'email-address'; style?: StyleProp<ViewStyle>; multiline?: boolean }) => (
+  <View style={[{ gap: 6 }, style]}>
+    <Text style={{ color: C.faint, fontFamily: F.mono, fontSize: 10, letterSpacing: 0.6, textTransform: 'uppercase' }}>{label}</Text>
+    <TextInput
+      value={value}
+      onChangeText={onChange}
+      placeholder={placeholder}
+      placeholderTextColor={C.faint}
+      keyboardType={keyboard ?? 'default'}
+      autoCapitalize={keyboard === 'url' || keyboard === 'email-address' ? 'none' : 'sentences'}
+      multiline={multiline}
+      style={{ color: C.text, fontSize: 15, minHeight: multiline ? 84 : 44, paddingHorizontal: 12, paddingVertical: multiline ? 10 : 0, borderRadius: 10, backgroundColor: C.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, textAlignVertical: multiline ? 'top' : 'center' }}
+    />
+  </View>
+);

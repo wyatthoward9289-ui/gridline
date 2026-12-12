@@ -68,5 +68,5 @@ const st = StyleSheet.create({
   tab: { height: 44, minWidth: 44, paddingHorizontal: 11, borderRadius: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
   tabOn: { backgroundColor: alpha(C.gold, 0.13), borderWidth: StyleSheet.hairlineWidth, borderColor: alpha(C.gold, 0.4), paddingHorizontal: 14 },
   label: { color: C.gold, fontFamily: F.monoBold, fontSize: 11.5, letterSpacing: 0.3 },
-  create: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.gold, alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 18px rgba(255,197,61,0.45)' },
+  create: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.gold, alignItems: 'center', justifyContent: 'center', boxShadow: `0 0 18px ${alpha(C.gold, 0.45)}` },
 });

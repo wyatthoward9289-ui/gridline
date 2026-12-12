@@ -7,6 +7,7 @@ import { Icon, LiveDot, Monogram, Press, SchoolLogo } from '@/components/ui';
 import { addToCalendar, cancelRemind, directions, kickoff, remind } from '@/lib/game-actions';
 import { schoolForTeam, type Game, type Team } from '@/data';
 import { useStore } from '@/lib/store';
+import { useKickoffWeather } from '@/lib/weather';
 import { C, F, alpha, paint } from '@/lib/theme';
 
 const winnerTbd = (t: Team) => t.name.startsWith('Winner:');
@@ -37,7 +38,12 @@ const TeamLine = ({ t, score, won, done, pick, onPick }: { t: Team; score?: numb
 
 // A score bug: two teams, scores, and where/when. Tap a team to open it.
 export const GameCard = memo(({ g, label, width, pickable }: { g: Game; label?: string; width?: number; pickable?: boolean }) => {
-  const { picks, pick, reminders = [], set } = useStore();
+  const { picks, pick, reminders = [], set, checkins = [] } = useStore();
+  const ko = kickoff(g.when);
+  const wx = useKickoffWeather(g.status === 'final' ? undefined : g.site, ko);
+  const ids = [schoolForTeam(g.a)?.id, schoolForTeam(g.b)?.id].filter(Boolean) as string[];
+  const isToday = ko ? ko.toDateString() === new Date().toDateString() : false;
+  const checkedIn = ids.length > 0 && ids.every((id) => checkins.includes(id));
   const done = g.status === 'final';
   const aWon = done && (g.sa ?? 0) > (g.sb ?? 0);
   const bWon = done && (g.sb ?? 0) > (g.sa ?? 0);
@@ -60,6 +66,18 @@ export const GameCard = memo(({ g, label, width, pickable }: { g: Game; label?: 
       <TeamLine t={g.a} score={g.sa} won={aWon} done={done} pick={myPick === 'a'} onPick={canPick ? () => pick(g.id, 'a') : undefined} />
       <TeamLine t={g.b} score={g.sb} won={bWon} done={done} pick={myPick === 'b'} onPick={canPick ? () => pick(g.id, 'b') : undefined} />
       {g.site ? <Text style={st.site} numberOfLines={1}>{g.site}</Text> : null}
+      {wx ? (
+        <View style={st.wx}>
+          <Icon name={'roof' in wx ? 'building.columns.fill' : (wx.icon as never)} size={12} color={C.sub} />
+          <Text style={st.wxT}>{'roof' in wx ? 'ROOF STADIUM · NO WEATHER' : `${wx.temp}° · ${wx.sky.toUpperCase()} · ${wx.rain}% RAIN · ${wx.wind} MPH`}</Text>
+        </View>
+      ) : null}
+      {(g.status === 'live' || isToday) && ids.length ? (
+        <Press onPress={() => set({ checkins: [...new Set([...checkins, ...ids])] })} disabled={checkedIn} style={[st.checkin, checkedIn && { borderColor: C.gold }]}>
+          <Icon name={checkedIn ? 'checkmark.seal.fill' : 'mappin.and.ellipse'} size={13} color={checkedIn ? C.gold : C.text} />
+          <Text style={[st.actText, { color: checkedIn ? C.gold : C.text }]}>{checkedIn ? 'Checked in · cards unlocked' : "I'm at this game"}</Text>
+        </Press>
+      ) : null}
       {canPick ? (
         <View style={st.pickRow}>
           {(['a', 'b'] as const).map((k) => {
@@ -73,7 +91,7 @@ export const GameCard = memo(({ g, label, width, pickable }: { g: Game; label?: 
           })}
         </View>
       ) : null}
-      {!done && kickoff(g.when) && Platform.OS !== 'web' ? (
+      {!done && ko && Platform.OS !== 'web' ? (
         <View style={st.actions}>
           <Press
             onPress={async () => {
@@ -100,6 +118,9 @@ export const GameCard = memo(({ g, label, width, pickable }: { g: Game; label?: 
 });
 
 const st = StyleSheet.create({
+  wx: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
+  wxT: { color: C.sub, fontFamily: F.mono, fontSize: 10, letterSpacing: 0.3 },
+  checkin: { marginTop: 8, height: 32, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   card: { backgroundColor: C.surface, borderRadius: 16, padding: 14, gap: 4, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4, gap: 8 },
   label: { color: C.sub, fontSize: 11, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase', flexShrink: 1 },

@@ -52,6 +52,14 @@ const Root = () => {
       <Stack.Screen name="seven" options={{ title: '7on7' }} />
       <Stack.Screen name="awards" options={{ title: 'Awards' }} />
       <Stack.Screen name="nil" options={{ title: 'NIL' }} />
+      <Stack.Screen name="combine" options={{ title: 'Combine' }} />
+      <Stack.Screen name="grades" options={{ title: 'Scout grades' }} />
+      <Stack.Screen name="eligibility" options={{ title: 'Eligibility' }} />
+      <Stack.Screen name="card" options={{ title: 'Player card' }} />
+      <Stack.Screen name="emails" options={{ title: 'Coach emails' }} />
+      <Stack.Screen name="fit" options={{ title: 'College fit' }} />
+      <Stack.Screen name="league" options={{ title: "Pick'em" }} />
+      <Stack.Screen name="collection" options={{ title: 'Collection' }} />
     </Stack>
   );
 };

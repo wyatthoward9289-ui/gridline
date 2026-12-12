@@ -40,7 +40,8 @@
         {
           "calendarPermission": "Pressbox adds games you choose to your calendar."
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": false,
