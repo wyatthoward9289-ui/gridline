@@ -1,11 +1,11 @@
 import { createContext, useContext } from 'react';
-import { useColorScheme } from 'react-native';
+import { Platform, useColorScheme } from 'react-native';
 
 // BRAND holds the current accent colors. Settings can swap them (see ACCENTS).
 export const BRAND = {
-  blue: '#1a3cff',
-  blueDeep: '#0a1f9e',
-  navy: '#05081c',
+  blue: '#2b5bff',
+  blueDeep: '#0f2a9e',
+  navy: '#05070f',
   orange: '#ff4d1a',
   gold: '#ffc233',
   green: '#17b26a',
@@ -14,7 +14,7 @@ export const BRAND = {
 
 export type Accent = { id: string; name: string; blue: string; blueDeep: string; navy: string; orange: string };
 export const ACCENTS: Accent[] = [
-  { id: 'gridline', name: 'Gridline', blue: '#1a3cff', blueDeep: '#0a1f9e', navy: '#05081c', orange: '#ff4d1a' },
+  { id: 'gridline', name: 'Gridline', blue: '#2b5bff', blueDeep: '#0f2a9e', navy: '#05070f', orange: '#ff4d1a' },
   { id: 'burnt', name: 'Burnt Orange', blue: '#bf5700', blueDeep: '#7a3800', navy: '#1c1209', orange: '#3a4a57' },
   { id: 'crimson', name: 'Crimson', blue: '#b3122e', blueDeep: '#6e0a1c', navy: '#14060a', orange: '#d4a017' },
   { id: 'forest', name: 'Forest', blue: '#12804a', blueDeep: '#0a4d2c', navy: '#04140c', orange: '#f2b705' },
@@ -49,12 +49,12 @@ const light = {
   line: '#e1e3ea',
 };
 const dark = {
-  bg: '#0b0d13',
-  card: '#151823',
-  card2: '#1e2230',
-  ink: '#f3f4f8',
-  mute: '#9aa0b4',
-  line: '#262b3a',
+  bg: '#05070d',
+  card: '#0d111c',
+  card2: '#151b2a',
+  ink: '#eef1f8',
+  mute: '#8891a8',
+  line: '#1d2536',
 };
 export type Palette = typeof light & typeof BRAND;
 
@@ -66,6 +66,7 @@ export const usePalette = (): Palette => {
 export const FONT = {
   display: 'BarlowCondensed_900Black_Italic',
   displayBold: 'BarlowCondensed_800ExtraBold_Italic',
+  mono: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'ui-monospace, Menlo, monospace' }),
 };
 
 export const initials = (name: string) =>

@@ -7,11 +7,46 @@ import { PlayerRow, SchoolRow } from '@/components/rows';
 import { SchoolShield } from '@/components/school-shield';
 import { Card, CollegeBadge, Note, Pill, PressableScale, SectionTitle, Segmented, TabHeader } from '@/components/ui';
 import { COMMITS, NIL_DEALS, PLAYERS, playerById, schoolById, SCHOOLS, stateLabel } from '@/data';
-import { RANK_SOURCES, stateRankings } from '@/data/schools-ranked';
+import { CAMPS, CLASS_RANKINGS, CLASS_RANKINGS_SOURCE, KEY_DATES, daysUntil, fmtShort, periodOn, todayIso } from '@/data/recruiting-info';
+import { RANK_SOURCES, rankShort, stateRankings } from '@/data/schools-ranked';
 import { useStore } from '@/lib/store';
 import { BRAND, usePalette } from '@/lib/theme';
 
 type Mode = 'recruiting' | 'rankings' | 'nil';
+
+// Real, current recruiting info: NCAA calendar right now, the next key date, the next camp, and top college classes.
+const RecruitingHub = () => {
+  const p = usePalette();
+  const router = useRouter();
+  const today = todayIso();
+  const now = periodOn(today);
+  const next = KEY_DATES.find((d) => d.date >= today);
+  const camp = CAMPS.find((c) => c.date >= today);
+  const tile = (kicker: string, title: string, sub: string, onPress: () => void, accent: string) => (
+    <PressableScale key={kicker} onPress={onPress} style={{ width: 200 }} accessibilityLabel={`${kicker}: ${title}`}>
+      <Card style={{ gap: 4, minHeight: 118, borderColor: `${accent}55` }}>
+        <Text style={{ color: accent, fontWeight: '900', fontSize: 10.5, letterSpacing: 1.2 }}>{kicker.toUpperCase()}</Text>
+        <Text style={{ color: p.ink, fontWeight: '900', fontSize: 17 }} numberOfLines={2}>
+          {title}
+        </Text>
+        <Text style={{ color: p.mute, fontSize: 12.5 }} numberOfLines={2}>
+          {sub}
+        </Text>
+      </Card>
+    </PressableScale>
+  );
+  return (
+    <>
+      <SectionTitle kicker="Real dates · Class of 2027">Recruiting hub</SectionTitle>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
+        {now ? tile('NCAA calendar', `${now.kind} period`, `Through ${fmtShort(now.end)}. Tap for the full calendar.`, () => router.push('/recruiting-calendar'), now.kind === 'Dead' ? BRAND.red : BRAND.green) : null}
+        {next ? tile(`In ${daysUntil(next.date)} days`, next.title, `${fmtShort(next.date)} · ${next.detail}`, () => router.push('/recruiting-calendar'), BRAND.orange) : null}
+        {camp ? tile('Next camp', `${camp.org} ${camp.name}`, `${fmtShort(camp.date)} · ${[camp.city, camp.state].filter(Boolean).join(', ') || camp.venue || 'Location TBA'}`, () => router.push('/camps'), BRAND.blue) : null}
+        {tile('Top 2027 class', CLASS_RANKINGS[0], `${CLASS_RANKINGS_SOURCE.label}, ${CLASS_RANKINGS_SOURCE.date}`, () => router.push('/recruiting-calendar'), BRAND.green)}
+      </ScrollView>
+    </>
+  );
+};
 
 export default function RecruitingScreen() {
   const p = usePalette();
@@ -21,7 +56,7 @@ export default function RecruitingScreen() {
   const [mode, setMode] = useState<Mode>('recruiting');
   const ranked = [...PLAYERS].sort((a, b) => b.rating - a.rating);
   const boardIds = Object.keys(scout);
-  const national = stateRankings(SCHOOLS, 'US');
+  const national = stateRankings(SCHOOLS, 'H300');
 
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>
@@ -38,7 +73,8 @@ export default function RecruitingScreen() {
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 80 }}>
         {mode === 'recruiting' ? (
           <>
-            <SectionTitle>Latest commits</SectionTitle>
+            <RecruitingHub />
+            <SectionTitle kicker="Sample players" right={<Pill label="SAMPLE" color="#8a8fa3" />}>Latest commits</SectionTitle>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
               {COMMITS.map(([pid, college, when]) => {
                 const pl = playerById(pid);
@@ -88,18 +124,25 @@ export default function RecruitingScreen() {
           </>
         ) : mode === 'rankings' ? (
           <>
-            <SectionTitle right={<Text onPress={() => router.push('/rankings?list=US')} style={{ color: BRAND.blue, fontWeight: '800' }}>See all ›</Text>}>National Top 25</SectionTitle>
+            <SectionTitle kicker="HSFA 300 · Nov 30, 2026" right={<Text onPress={() => router.push('/rankings?list=H300')} style={{ color: BRAND.blue, fontWeight: '800' }}>Top 100 ›</Text>}>National rankings</SectionTitle>
             {national.slice(0, 10).map((s, i) => (
-              <SchoolRow key={s.id} school={s} rank={i + 1} animate={false} />
+              <SchoolRow key={s.id} school={s} rank={i + 1} animate={false} meta={s.ranks?.find((r) => r.key === 'H300')?.record} />
             ))}
-            <SectionTitle>State Top 25s</SectionTitle>
+            <PressableScale onPress={() => router.push('/playoffs')} style={{ marginHorizontal: 16, marginTop: 14 }} accessibilityLabel="Texas UIL playoff brackets">
+              <Card style={{ gap: 4, borderColor: `${BRAND.orange}66` }}>
+                <Text style={{ color: BRAND.orange, fontWeight: '900', fontSize: 10.5, letterSpacing: 1.2 }}>UIL PLAYOFFS · STATE SEMIFINALS</Text>
+                <Text style={{ color: p.ink, fontWeight: '900', fontSize: 17 }}>Texas brackets, 6A to 2A</Text>
+                <Text style={{ color: p.mute, fontSize: 12.5 }}>Quarterfinal results, this week&apos;s semifinals and the road to AT&amp;T Stadium.</Text>
+              </Card>
+            </PressableScale>
+            <SectionTitle>By state</SectionTitle>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16 }}>
-              {RANK_SOURCES.filter((r) => r.scope === 'State').map((r) => {
+              {RANK_SOURCES.filter((r) => r.scope !== 'National').map((r) => {
                 const top = stateRankings(SCHOOLS, r.key)[0];
                 return (
                   <PressableScale key={r.key} onPress={() => router.push(`/rankings?list=${r.key}`)} style={{ width: '48%' }}>
                     <Card style={{ gap: 6 }}>
-                      <Text style={{ color: p.ink, fontWeight: '900', fontSize: 15 }}>{stateLabel(r.key)}</Text>
+                      <Text style={{ color: p.ink, fontWeight: '900', fontSize: 15 }}>{rankShort(r.key, stateLabel)}</Text>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                         <SchoolShield school={top} size={26} animate={false} />
                         <Text style={{ color: p.mute, fontSize: 12.5, flex: 1 }} numberOfLines={1}>
@@ -111,12 +154,12 @@ export default function RecruitingScreen() {
                 );
               })}
             </View>
-            <Note>Real 2026 rankings from High School On SI. Tap a state to see its full Top 25.</Note>
+            <Note>Real 2026 rankings from High School On SI and High School Football America, each shown with its date. Tap a state to see its Top 25 plus every other team from that state in the national HSFA 300.</Note>
           </>
         ) : (
           <>
             <Card style={{ marginHorizontal: 16, marginTop: 16, gap: 6, backgroundColor: BRAND.blueDeep, borderColor: BRAND.blueDeep }}>
-              <Text style={{ color: BRAND.gold, fontWeight: '900', fontSize: 12 }}>🤠 TEXAS RULES</Text>
+              <Text style={{ color: BRAND.gold, fontWeight: '900', fontSize: 12 }}>TEXAS RULES</Text>
               <Text style={{ color: '#fff', fontWeight: '800', fontSize: 17 }}>NIL deals are allowed at 17 and older</Text>
               <Text style={{ color: '#ffffffcc', lineHeight: 20 }}>
                 No school logos, uniforms or team names in a deal. Rules are different in every state, so check yours (and talk to a parent) before you sign anything.

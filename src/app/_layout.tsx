@@ -7,6 +7,7 @@ import { useEffect, useRef } from 'react';
 import { Appearance, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { LiveProvider } from '@/lib/live';
 import { StoreProvider, useStore } from '@/lib/store';
 import { applyAccent, BRAND, ThemeCtx, useScheme } from '@/lib/theme';
 
@@ -48,7 +49,7 @@ const RootStackInner = ({ ready, onboarded }: { ready: boolean; onboarded: boole
   if (!loaded) return null;
 
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
-  const theme = { ...base, colors: { ...base.colors, primary: BRAND.blue, background: scheme === 'dark' ? '#0b0d13' : '#f2f3f7' } };
+  const theme = { ...base, colors: { ...base.colors, primary: BRAND.blue, background: scheme === 'dark' ? '#05070d' : '#f2f3f7', card: scheme === 'dark' ? '#05070d' : base.colors.card } };
   const sheet = { presentation: 'formSheet' as const, sheetGrabberVisible: true, sheetAllowedDetents: [0.6, 1], headerShown: false };
 
   return (
@@ -64,7 +65,11 @@ const RootStackInner = ({ ready, onboarded }: { ready: boolean; onboarded: boole
           <Stack.Screen name="quiz/[kind]" options={{ title: 'Quiz' }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />
           <Stack.Screen name="rankings" options={{ title: 'Rankings' }} />
+          <Stack.Screen name="play" options={{ title: 'Play' }} />
           <Stack.Screen name="compare" options={{ title: 'Compare' }} />
+          <Stack.Screen name="playoffs" options={{ title: 'Playoffs' }} />
+          <Stack.Screen name="camps" options={{ title: 'Camps & showcases' }} />
+          <Stack.Screen name="recruiting-calendar" options={{ title: 'Recruiting calendar' }} />
           <Stack.Screen name="comments/[id]" options={sheet} />
           <Stack.Screen name="notifications" options={sheet} />
           <Stack.Screen name="compose" options={{ presentation: 'modal', title: 'New clip' }} />
@@ -81,7 +86,9 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <StoreProvider>
-        <RootStack />
+        <LiveProvider>
+          <RootStack />
+        </LiveProvider>
       </StoreProvider>
     </GestureHandlerRootView>
   );

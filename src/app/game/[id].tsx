@@ -79,6 +79,69 @@ export default function GameScreen() {
           </View>
         </Card>
 
+        {g.quarters ? (
+          <>
+            <SectionTitle kicker="Box score · sample">Line score</SectionTitle>
+            <Card style={{ marginHorizontal: 16, gap: 8 }}>
+              <View style={styles.lsRow}>
+                <Text style={[styles.lsTeam, { color: p.mute }]}>TEAM</Text>
+                {['1', '2', '3', '4'].map((q) => (
+                  <Text key={q} style={[styles.lsCell, { color: p.mute }]}>
+                    {q}
+                  </Text>
+                ))}
+                <Text style={[styles.lsCell, { color: p.mute }]}>T</Text>
+              </View>
+              {([away, home] as const).map((s, side) => {
+                const qs = g.quarters![side];
+                const total = qs.reduce((a, b) => a + b, 0);
+                return (
+                  <View key={s.id} style={[styles.lsRow, { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: p.line, paddingTop: 8 }]}>
+                    <View style={[styles.lsTeam, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
+                      <View style={{ width: 6, height: 18, borderRadius: 2, backgroundColor: s.colors[0] }} />
+                      <Text style={{ color: p.ink, fontWeight: '800' }} numberOfLines={1}>
+                        {s.name}
+                      </Text>
+                    </View>
+                    {[0, 1, 2, 3].map((i) => (
+                      <Text key={i} style={[styles.lsCell, { color: qs[i] == null ? p.mute : p.ink }]}>
+                        {qs[i] ?? '–'}
+                      </Text>
+                    ))}
+                    <Text style={[styles.lsCell, { color: p.ink, fontWeight: '900' }]}>{total}</Text>
+                  </View>
+                );
+              })}
+            </Card>
+          </>
+        ) : null}
+
+        {g.stats ? (
+          <>
+            <SectionTitle kicker="Sample">Team stats</SectionTitle>
+            <Card style={{ marginHorizontal: 16, gap: 14 }}>
+              {g.stats.map(([label, a, h]) => {
+                const lowerBetter = label === 'Turnovers' || label === 'Penalties';
+                const aBetter = lowerBetter ? a < h : a > h;
+                const total = a + h || 1;
+                return (
+                  <View key={label} style={{ gap: 6 }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                      <Text style={[styles.statNum, { color: aBetter ? p.ink : p.mute }]}>{a}</Text>
+                      <Text style={{ color: p.mute, fontWeight: '700', fontSize: 12.5 }}>{label}</Text>
+                      <Text style={[styles.statNum, { color: !aBetter && a !== h ? p.ink : p.mute }]}>{h}</Text>
+                    </View>
+                    <View style={{ flexDirection: 'row', gap: 4, height: 6 }}>
+                      <View style={{ flex: a / total, backgroundColor: away.colors[0], borderRadius: 3, opacity: aBetter ? 1 : 0.45 }} />
+                      <View style={{ flex: h / total, backgroundColor: home.colors[0], borderRadius: 3, opacity: !aBetter ? 1 : 0.45 }} />
+                    </View>
+                  </View>
+                );
+              })}
+            </Card>
+          </>
+        ) : null}
+
         {g.plays.length ? (
           <>
             <SectionTitle>Scoring plays</SectionTitle>
@@ -116,4 +179,8 @@ const styles = StyleSheet.create({
   pick: { flex: 1, minHeight: 48, borderRadius: 14, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   bar: { height: 10, borderRadius: 5, overflow: 'hidden', flexDirection: 'row' },
   play: { paddingVertical: 10, gap: 2 },
+  lsRow: { flexDirection: 'row', alignItems: 'center' },
+  lsTeam: { flex: 1 },
+  lsCell: { width: 34, textAlign: 'center', fontWeight: '700', fontVariant: ['tabular-nums'] },
+  statNum: { fontWeight: '900', fontSize: 16, fontVariant: ['tabular-nums'], minWidth: 40 },
 });

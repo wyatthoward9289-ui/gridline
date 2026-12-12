@@ -1,11 +1,14 @@
+import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icon';
 import { PlayerRow, SchoolRow } from '@/components/rows';
-import { Chip, Note, Segmented, TabHeader } from '@/components/ui';
-import { PLAYERS, SCHOOLS, schoolById, STATE_NAME, stateLabel, type Player, type School } from '@/data';
+import { Chip, Note, PressableScale, Segmented, TabHeader } from '@/components/ui';
+import { findSchool, PLAYERS, SCHOOLS, schoolById, STATE_NAME, stateLabel, type Player, type School } from '@/data';
+import { useStore } from '@/lib/store';
+import { SchoolShield } from '@/components/school-shield';
 import { usePalette } from '@/lib/theme';
 
 const POS_GROUPS: Record<string, string[]> = { OL: ['OT', 'OG', 'C'], DL: ['EDGE', 'DT', 'DE'], DB: ['CB', 'S'] };
@@ -24,6 +27,9 @@ export default function SearchScreen() {
     return ['All', ...Object.keys(count).sort((x, y) => count[y] - count[x] || x.localeCompare(y))];
   }, []);
   const query = q.trim().toLowerCase();
+  const router = useRouter();
+  const { recent, update } = useStore();
+  const recentSchools = recent.map(findSchool).filter((s): s is School => !!s);
 
   const schools = SCHOOLS.filter((s) => {
     if (stateF !== 'All' && s.state !== stateF) return false;
@@ -43,7 +49,7 @@ export default function SearchScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>
-      <TabHeader title="Search" />
+      <TabHeader title="Explore" />
       <Segmented
         items={[
           ['schools', 'Schools'],
@@ -93,6 +99,26 @@ export default function SearchScreen() {
         ListHeaderComponent={
           mode === 'schools' ? (
             <View>
+              {!query && recentSchools.length ? (
+                <View style={{ paddingBottom: 8 }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 6 }}>
+                    <Text style={{ color: p.mute, fontSize: 12.5, fontWeight: '800' }}>RECENTLY VIEWED</Text>
+                    <Text onPress={() => update({ recent: [] })} style={{ color: p.mute, fontSize: 12.5, fontWeight: '700' }}>
+                      Clear
+                    </Text>
+                  </View>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
+                    {recentSchools.map((s) => (
+                      <PressableScale key={s.id} onPress={() => router.push(`/school/${s.id}`)} style={{ width: 72, alignItems: 'center', gap: 4 }} accessibilityLabel={s.name}>
+                        <SchoolShield school={s} size={40} animate={false} />
+                        <Text style={{ color: p.ink, fontSize: 11, fontWeight: '700', textAlign: 'center' }} numberOfLines={1}>
+                          {s.name}
+                        </Text>
+                      </PressableScale>
+                    ))}
+                  </ScrollView>
+                </View>
+              ) : null}
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 8 }}>
                 {(['All', 'Public', 'Private', 'Ranked nationally'] as const).map((k) => (
                   <Chip key={k} small label={k} on={kindF === k} onPress={() => setKindF(k)} />

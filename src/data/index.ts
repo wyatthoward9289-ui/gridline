@@ -23,7 +23,7 @@ export type School = {
   sources: { label: string; url: string }[];
   sample?: boolean;
   kind?: 'Public' | 'Private';
-  ranks?: { key: string; scope: 'National' | 'State'; rank: number }[];
+  ranks?: { key: string; scope: 'National' | 'State' | 'Regional'; rank: number; record?: string }[];
   colorsGuess?: boolean;
   alumniPending?: boolean;
 };
@@ -117,7 +117,7 @@ export const SCHOOLS: School[] = [
   },
   {
     id: 'sta', name: 'St. Thomas Aquinas', mascot: 'Raiders', city: 'Fort Lauderdale', state: 'FL', colors: ['#0b3d91', '#f2b632'],
-    titles: '18 Florida state titles', titlesShort: '18',
+    titles: '17 Florida state titles through 2025, including seven straight', titlesShort: '17',
     gameAlumni: [{ name: 'Nick Bosa', pos: 'EDGE', ovr: 92, team: 'San Francisco' }],
     collegeAlumni: [
       { name: 'Nick Bosa', pos: 'DE', college: 'Ohio State' }, { name: 'Joey Bosa', pos: 'DE', college: 'Ohio State' },
@@ -145,19 +145,14 @@ const SCHOOL_MAP = new Map(SCHOOLS.map((s) => [s.id, s]));
 export const schoolById = (id: string) => SCHOOL_MAP.get(id)!;
 export const findSchool = (id: string) => SCHOOL_MAP.get(id);
 
-export const STATE_EMOJI: Record<string, string> = {
-  TX: '🤠', FL: '🌴', CA: '🌊', GA: '🍑', AL: '🐘', LA: '⚜️', OH: '🌰', OK: '🌪️', AZ: '🌵', TN: '🎸',
-  NV: '🎰', CO: '🏔️', UT: '🏜️', MI: '🚗', PA: '🔔', NJ: '🌉', NY: '🗽', MS: '🧲', NC: '✈️', SC: '🌙',
-  VA: '🦀', MD: '🦀', WA: '🌲', OR: '🦫', IL: '🌭', IN: '🏁', MO: '⛲', KS: '🌻', NE: '🌽', IA: '🌽',
-  MN: '🛶', WI: '🧀', KY: '🐎', AR: '🐗', HI: '🌺', AK: '🐻‍❄️', ID: '🥔', MT: '🦬', WY: '🤠', ND: '🦬',
-  SD: '🗿', NM: '🌶️', MA: '🦞', ME: '🦞', CT: '⚓', RI: '⚓', NH: '🍁', VT: '🍁', DE: '🐔', WV: '⛰️',
-};
 export const STATE_NAME: Record<string, string> = {
   TX: 'Texas', FL: 'Florida', CA: 'California', GA: 'Georgia', AL: 'Alabama', LA: 'Louisiana',
   OH: 'Ohio', OK: 'Oklahoma', AZ: 'Arizona', TN: 'Tennessee', NV: 'Nevada', IN: 'Indiana',
   NC: 'North Carolina', VA: 'Virginia', PA: 'Pennsylvania', KY: 'Kentucky', SC: 'South Carolina', MS: 'Mississippi',
+  MD: 'Maryland', WA: 'Washington', IL: 'Illinois', CO: 'Colorado', UT: 'Utah', ID: 'Idaho', WY: 'Wyoming', MT: 'Montana',
+  SD: 'South Dakota', ND: 'North Dakota',
 };
-export const stateLabel = (st: string) => `${STATE_EMOJI[st] ?? ''} ${st}`.trim();
+export const stateLabel = (st: string) => st;
 
 // College color badges: team colors, not official logos.
 export const COLLEGES: Record<string, [string, string]> = {
@@ -219,13 +214,17 @@ export type Game = {
   id: string; home: string; away: string; homeScore?: number; awayScore?: number;
   status: 'live' | 'final' | 'next'; label: string; pickPct: number;
   plays: [string, string][]; chat: Comment[];
+  // Sample box score: points by quarter [away, home] and team stats [label, away, home].
+  quarters?: [number[], number[]]; stats?: [string, number, number][];
 };
 // Sample matchups and scores.
 export const GAMES: Game[] = [
   { id: 'g1', home: 'wl', away: 'lt', homeScore: 24, awayScore: 21, status: 'live', label: 'Q4 · 2:11', pickPct: 62,
+    quarters: [[7, 3, 8, 3], [7, 10, 0, 7]], stats: [['Total yards', 341, 372], ['Passing', 228, 196], ['Rushing', 113, 176], ['First downs', 18, 21], ['Turnovers', 1, 0], ['Penalties', 6, 4]],
     plays: [['Westlake TD', '12-yd run, 2:11 Q4'], ['Lake Travis FG', '38 yds, 6:40 Q4'], ['Lake Travis TD', '44-yd pass, 0:22 Q3']],
     chat: [{ id: 'm1', user: 'chaps4life', text: 'DEFENSE 🔥' }, { id: 'm2', user: 'cavsfan', text: 'one more drive' }, { id: 'm3', user: 'scout_jt', text: 'Westlake RT has been great on the edge all night' }] },
   { id: 'g2', home: 'hp', away: 'al', homeScore: 17, awayScore: 28, status: 'final', label: 'Final', pickPct: 45,
+    quarters: [[7, 7, 7, 7], [3, 7, 0, 7]], stats: [['Total yards', 402, 318], ['Passing', 251, 240], ['Rushing', 151, 78], ['First downs', 22, 17], ['Turnovers', 0, 2], ['Penalties', 5, 7]],
     plays: [['Allen TD', 'Pick-six, 4:02 Q4'], ['Highland Park TD', '8-yd pass, 9:15 Q4']],
     chat: [{ id: 'm4', user: 'eaglenation', text: 'ALLEN WINS' }, { id: 'm5', user: 'scotsnation', text: 'gg' }] },
   { id: 'g3', home: 'sc', away: 'kt', status: 'next', label: 'Fri · 7:30 PM', pickPct: 51, plays: [], chat: [{ id: 'm6', user: 'dragonfan', text: 'Dragons by 10' }] },
@@ -239,11 +238,11 @@ export type NewsItem = { id: string; kicker: string; title: string; school: stri
 export const NEWS: NewsItem[] = [
   { id: 'n1', kicker: 'Madden 27', title: 'Which high schools have the most alumni in Madden 27?', school: 'hp', emoji: '🎮', when: 'Today', real: true,
     body: 'Highland Park can claim the top-rated quarterback: Matthew Stafford is a 96. Mater Dei has two stars in Amon-Ra St. Brown (95) and Bryce Young (84). Westlake has two quarterbacks in the game, Cade Klubnik (67) and Sam Ehlinger (57). Ratings are from EA’s Madden NFL 27 ratings pages.' },
-  { id: 'n2', kicker: '🤠 Texas NIL', title: 'What Texas’ high school NIL law means for players', school: 'wl', emoji: '💰', when: 'Yesterday', real: true,
+  { id: 'n2', kicker: 'Texas NIL', title: 'What Texas’ high school NIL law means for players', school: 'wl', emoji: '💰', when: 'Yesterday', real: true,
     body: 'Texas allowed NIL deals for high school athletes 17 and older in 2025, with big restrictions, like no school logos or uniforms in deals. Rules are different in every state, so check yours before signing anything.' },
   { id: 'n3', kicker: 'Rivalry', title: 'Westlake vs. Lake Travis: the rivalry with the most NFL quarterbacks', school: 'lt', emoji: '🔥', when: '2 days ago', real: true,
     body: 'Westlake produced Drew Brees, Nick Foles and Sam Ehlinger. Lake Travis produced Baker Mayfield and won six state titles, including five straight from 2007 to 2011. Westlake answered with three straight from 2019 to 2021.' },
-  { id: 'n4', kicker: '🌴 Florida', title: 'St. Thomas Aquinas and its 18 Florida state titles', school: 'sta', emoji: '🏆', when: '3 days ago', real: true,
+  { id: 'n4', kicker: 'Florida', title: 'St. Thomas Aquinas and its 18 Florida state titles', school: 'sta', emoji: '🏆', when: '3 days ago', real: true,
     body: 'The Fort Lauderdale program has produced NFL stars like Nick and Joey Bosa and Michael Irvin. Nick Bosa is a 92 in Madden 27.' },
   { id: 'n5', kicker: 'Commits', title: 'Five-star QB Jaylen Carter commits to Texas', school: 'wl', emoji: '✍️', when: '2h ago',
     body: 'Sample story about a made-up player. In the real app, commit stories would come from the player and be checked against the college’s announcement.' },
@@ -262,5 +261,10 @@ export const INTERESTS: [string, string][] = [
   ['Highlights', '🎥'], ['Edits', '✂️'], ['Scores', '🏟️'], ['Recruiting', '⭐'], ['Rankings', '📊'],
   ['NIL', '💰'], ['News', '📰'], ['Video game alumni', '🎮'], ['College alumni', '🎓'], ['Scouting', '📋'],
 ];
-export const ONBOARD_STATES = ['TX', 'FL', 'CA', 'GA', 'AL', 'LA', 'OH', 'OK', 'AZ', 'TN'];
+// Every state with a ranked school, biggest lists first (Texas always first).
+export const ONBOARD_STATES = (() => {
+  const count: Record<string, number> = {};
+  SCHOOLS.forEach((s) => !s.sample && (count[s.state] = (count[s.state] ?? 0) + 1));
+  return Object.keys(count).sort((a, b) => (a === 'TX' ? -1 : b === 'TX' ? 1 : count[b] - count[a] || a.localeCompare(b)));
+})();
 export const ROLES = ['Player', 'Coach', 'Scout', 'Fan', 'Parent'] as const;

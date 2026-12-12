@@ -3,15 +3,16 @@ import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Note, PressableScale, SectionTitle, TabHeader } from '@/components/ui';
+import { GlyphTile, Note, PressableScale, SectionTitle } from '@/components/ui';
+import type { SFSymbol } from 'expo-symbols';
 import { HS_QUESTIONS, IG_QUESTIONS } from '@/data/quizzes';
 import { useStore } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
 
-const PlayCard = ({ emoji, title, body, foot, colors, onPress }: { emoji: string; title: string; body: string; foot: string; colors: [string, string]; onPress: () => void }) => (
+const PlayCard = ({ icon, title, body, foot, colors, onPress }: { icon: SFSymbol; title: string; body: string; foot: string; colors: [string, string]; onPress: () => void }) => (
   <PressableScale onPress={onPress} style={{ marginHorizontal: 16, marginBottom: 12 }} accessibilityLabel={title}>
     <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.card}>
-      <Text style={{ fontSize: 40 }}>{emoji}</Text>
+      <GlyphTile icon={icon} size={52} colors={['#ffffff33', '#ffffff11']} />
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.body}>{body}</Text>
       <View style={styles.foot}>
@@ -30,11 +31,10 @@ export default function PlayScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>
-      <TabHeader title="Play" />
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 80 }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30 }} contentInsetAdjustmentBehavior="automatic">
         <SectionTitle>Quizzes</SectionTitle>
         <PlayCard
-          emoji="🧠"
+          icon="brain.head.profile"
           title="High school football knowledge"
           body="Alumni, state titles, rivalries and NIL rules."
           foot={best('hs', HS_QUESTIONS.length)}
@@ -42,7 +42,7 @@ export default function PlayScreen() {
           onPress={() => router.push('/quiz/hs')}
         />
         <PlayCard
-          emoji="📋"
+          icon="list.bullet.clipboard.fill"
           title="In-game knowledge"
           body="Read the diagram: routes, formations, coverages and play concepts."
           foot={best('ig', IG_QUESTIONS.length)}
@@ -50,7 +50,7 @@ export default function PlayScreen() {
           onPress={() => router.push('/quiz/ig')}
         />
         <PlayCard
-          emoji="🏫"
+          icon="building.columns.fill"
           title="Know your schools"
           body="Mascots, cities and states of the 2026 ranked programs. New questions every time."
           foot={best('sch', 8)}

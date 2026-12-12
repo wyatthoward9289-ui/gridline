@@ -2,15 +2,16 @@ import { useRouter, type Href } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
-import { Display, PressableScale } from '@/components/ui';
+import { Display, GlyphTile, PressableScale } from '@/components/ui';
+import type { SFSymbol } from 'expo-symbols';
 import { usePalette } from '@/lib/theme';
 
-const ITEMS: { emoji: string; title: string; body: string; when: string; href: Href }[] = [
-  { emoji: '🔴', title: 'Westlake vs. Lake Travis is live', body: 'Westlake leads 24–21 with 2:11 left in the 4th.', when: 'Now', href: '/game/g1' },
-  { emoji: '✍️', title: 'Jaylen Carter committed to Texas', body: 'A player on your scout board just committed.', when: '2h', href: '/player/p1' },
-  { emoji: '❤️', title: 'scout_jt liked your comment', body: '"That read on the 3rd TD was elite."', when: '5h', href: '/comments/c2' },
-  { emoji: '🏆', title: 'Final: Allen 28, Highland Park 17', body: 'Score verified by both coaches.', when: 'Yesterday', href: '/game/g2' },
-  { emoji: '📰', title: 'New story', body: 'Which high schools have the most alumni in Madden 27?', when: 'Yesterday', href: '/news/n1' },
+const ITEMS: { icon: SFSymbol; color: string; title: string; body: string; when: string; href: Href }[] = [
+  { icon: 'dot.radiowaves.left.and.right', color: '#f0443a', title: 'Westlake vs. Lake Travis is live', body: 'Westlake leads 24–21 with 2:11 left in the 4th.', when: 'Now', href: '/game/g1' },
+  { icon: 'signature', color: '#17b26a', title: 'Jaylen Carter committed to Texas', body: 'A player on your scout board just committed.', when: '2h', href: '/player/p1' },
+  { icon: 'heart.fill', color: '#ff4d1a', title: 'scout_jt liked your comment', body: '"That read on the 3rd TD was elite."', when: '5h', href: '/comments/c2' },
+  { icon: 'trophy.fill', color: '#c9a227', title: 'Final: Allen 28, Highland Park 17', body: 'Score verified by both coaches.', when: 'Yesterday', href: '/game/g2' },
+  { icon: 'newspaper.fill', color: '#2b5bff', title: 'New story', body: 'Which high schools have the most alumni in Madden 27?', when: 'Yesterday', href: '/news/n1' },
 ];
 
 export default function NotificationsSheet() {
@@ -35,7 +36,7 @@ export default function NotificationsSheet() {
               router.push(n.href);
             }}
             style={[styles.row, { borderBottomColor: p.line }]}>
-            <Text style={{ fontSize: 26 }}>{n.emoji}</Text>
+            <GlyphTile icon={n.icon} size={40} colors={[n.color, '#0b0f1c']} />
             <View style={{ flex: 1 }}>
               <Text style={{ color: p.ink, fontWeight: '800', fontSize: 15 }}>{n.title}</Text>
               <Text style={{ color: p.mute, fontSize: 13.5 }}>{n.body}</Text>

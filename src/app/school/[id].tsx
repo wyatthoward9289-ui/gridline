@@ -1,25 +1,52 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import { ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FieldArt } from '@/components/field-art';
+import { TeamArt } from '@/components/team-art';
 import { PlayerRow } from '@/components/rows';
 import { SchoolShield } from '@/components/school-shield';
-import { Card, CollegeBadge, Display, Note, Pill, PressableScale, SamplePill, SectionTitle } from '@/components/ui';
-import { findSchool, PLAYERS, STATE_NAME, stateLabel } from '@/data';
-import { rankSource } from '@/data/schools-ranked';
+import { Card, CollegeBadge, Display, GlyphTile, Note, Pill, PressableScale, SamplePill, SectionTitle } from '@/components/ui';
+import { findSchool, PLAYERS, SCHOOLS, STATE_NAME, stateLabel } from '@/data';
+import { playoffRunFor } from '@/data/playoffs';
+import { rankShort, rankSource } from '@/data/schools-ranked';
 import { useStore } from '@/lib/store';
 import { BRAND, usePalette } from '@/lib/theme';
+
+// This school's 2026 UIL playoff run, if it's in the state quarterfinals or later.
+const SchoolPlayoff = ({ name, state }: { name: string; state: string }) => {
+  const p = usePalette();
+  const router = useRouter();
+  const run = state === 'TX' ? playoffRunFor(name) : null;
+  if (!run) return null;
+  return (
+    <PressableScale onPress={() => router.push('/playoffs')} style={{ marginHorizontal: 16, marginTop: 12 }} accessibilityLabel="Open playoff bracket">
+      <Card style={{ gap: 6, borderColor: `${BRAND.orange}66` }}>
+        <Text style={{ color: BRAND.orange, fontWeight: '900', fontSize: 11, letterSpacing: 1 }}>UIL {run.label.toUpperCase()} PLAYOFFS · 2026</Text>
+        {run.games.map((g) => (
+          <Text key={g.id} style={{ color: p.ink, fontSize: 14 }}>
+            <Text style={{ color: p.mute }}>{g.round}: </Text>
+            {g.text}
+          </Text>
+        ))}
+        <Text style={{ color: BRAND.blue, fontWeight: '700', fontSize: 12.5 }}>Full bracket ›</Text>
+      </Card>
+    </PressableScale>
+  );
+};
 
 export default function SchoolScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const p = usePalette();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { follows, toggleFollow, clips } = useStore();
+  const { follows, toggleFollow, clips, addRecent } = useStore();
   const school = findSchool(id);
+  useEffect(() => {
+    if (school) addRecent(school.id);
+  }, [school, addRecent]);
 
   if (!school) {
     return (
@@ -30,12 +57,21 @@ export default function SchoolScreen() {
   }
   const following = follows.includes(school.id);
   const stateRank = school.ranks?.find((r) => r.scope === 'State');
+  const regionRank = school.ranks?.find((r) => r.scope === 'Regional');
+  const sameState = SCHOOLS.filter((s) => s.state === school.state && s.id !== school.id && !s.sample)
+    .sort((x, y) => (x.ranks?.find((r) => r.scope !== 'National')?.rank ?? 99) - (y.ranks?.find((r) => r.scope !== 'National')?.rank ?? 99))
+    .slice(0, 10);
+  const share = () => {
+    const rank = school.titles ? ` ${school.titles}.` : '';
+    Share.share({ message: `Check out ${school.name}${school.mascot ? ` ${school.mascot}` : ''} (${school.city}, ${school.state}) on Gridline.${rank}` }).catch(() => {});
+  };
   const roster = PLAYERS.filter((pl) => pl.school === school.id);
   const schoolClips = clips.filter((c) => c.school === school.id);
 
   return (
     <ScrollView style={{ backgroundColor: p.bg }} contentContainerStyle={{ paddingBottom: insets.bottom + 30 }} contentInsetAdjustmentBehavior="never">
-      <LinearGradient colors={[school.colors[0], BRAND.navy]} style={[styles.hero, { paddingTop: insets.top + 50 }]}>
+      <View style={[styles.hero, { paddingTop: insets.top + 50 }]}>
+        <TeamArt school={school} variant="hero" animate tag={`${school.kind ? school.kind.toUpperCase() + ' // ' : ''}${school.city.toUpperCase()}, ${school.state}`} />
         <SchoolShield school={school} size={96} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Display size={38} color="#fff" style={{ textAlign: 'center' }}>
@@ -44,17 +80,17 @@ export default function SchoolScreen() {
         </View>
         <Text style={styles.heroSub}>
           {school.mascot ? `${school.mascot} · ` : ''}
-          {school.city}, {stateLabel(school.state)}
+          {school.city}, {STATE_NAME[school.state] ?? school.state}
           {school.kind ? ` · ${school.kind}` : ''}
         </Text>
         {school.sample ? <SamplePill /> : null}
         <View style={styles.stats}>
           <View style={styles.stat}>
-            <Text style={styles.statNum}>{stateRank ? `#${stateRank.rank}` : school.titlesShort}</Text>
-            <Text style={styles.statLabel}>{stateRank ? `In ${STATE_NAME[school.state] ?? school.state}` : 'Titles'}</Text>
+            <Text style={styles.statNum}>{stateRank ? `#${stateRank.rank}` : regionRank ? `#${regionRank.rank}` : school.titlesShort}</Text>
+            <Text style={styles.statLabel}>{stateRank ? `In ${STATE_NAME[school.state] ?? school.state}` : regionRank ? 'Mountain West' : 'Titles'}</Text>
           </View>
           <View style={styles.stat}>
-            <Text style={styles.statNum}>{school.alumniPending && !school.gameAlumni.length ? '?' : school.gameAlumni.length}</Text>
+            <Text style={styles.statNum}>{school.alumniPending && !school.gameAlumni.length ? '–' : school.gameAlumni.length}</Text>
             <Text style={styles.statLabel}>In Madden 27</Text>
           </View>
           <View style={styles.stat}>
@@ -68,32 +104,39 @@ export default function SchoolScreen() {
           style={[styles.follow, { backgroundColor: following ? '#ffffff26' : BRAND.orange }]}>
           <Text style={{ color: '#fff', fontWeight: '900', fontSize: 16 }}>{following ? '✓ Following' : 'Follow'}</Text>
         </PressableScale>
+        <Text onPress={share} accessibilityRole="button" style={{ color: '#fff', fontWeight: '800', padding: 6 }}>
+          ↗ Share
+        </Text>
         <Text style={{ color: '#ffffffb3', fontSize: 13, textAlign: 'center' }}>{school.titles}</Text>
-      </LinearGradient>
+      </View>
 
       {school.ranks?.length ? (
         <>
           <SectionTitle>2026 rankings</SectionTitle>
-          <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
             {school.ranks.map((r) => {
               const src = rankSource(r.key);
               return (
-                <PressableScale key={r.key} onPress={() => router.push(`/rankings?list=${r.key}`)} style={{ flex: 1 }} accessibilityLabel={`See the ${src.label}`}>
+                <PressableScale key={r.key} onPress={() => router.push(`/rankings?list=${r.key === 'MW' ? school.state : r.key}`)} style={{ width: 150 }} accessibilityLabel={`See the ${src.label}`}>
                   <Card style={{ gap: 2 }}>
-                    <Text style={{ color: BRAND.orange, fontWeight: '900', fontSize: 12 }}>{r.scope === 'National' ? '🇺🇸 NATIONAL' : `${stateLabel(r.key)} STATE`}</Text>
+                    <Text style={{ color: BRAND.orange, fontWeight: '900', fontSize: 12 }} numberOfLines={1}>
+                      {(r.key === 'H300' ? 'National · HSFA' : r.key === 'US' ? 'National · SI' : rankShort(r.key, stateLabel)).toUpperCase()}
+                    </Text>
                     <Display size={34}>#{r.rank}</Display>
-                    <Text style={{ color: p.mute, fontSize: 12 }}>{src.date} · See list ›</Text>
+                    <Text style={{ color: p.mute, fontSize: 12 }}>{[r.record, src.date].filter(Boolean).join(' · ')}</Text>
+                    <Text style={{ color: BRAND.blue, fontSize: 12, fontWeight: '700' }}>See list ›</Text>
                   </Card>
                 </PressableScale>
               );
             })}
-          </View>
+          </ScrollView>
+          <SchoolPlayoff name={school.name} state={school.state} />
         </>
       ) : null}
       {!school.sample ? (
         <PressableScale onPress={() => router.push(`/compare?a=${school.id}`)} style={{ marginHorizontal: 16, marginTop: 12 }} accessibilityLabel="Compare with another school">
           <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Text style={{ fontSize: 22 }}>⚖️</Text>
+            <GlyphTile icon="scalemass.fill" size={36} />
             <Text style={{ color: p.ink, fontWeight: '800', flex: 1 }}>Compare {school.name} with another school</Text>
             <Text style={{ color: p.mute, fontSize: 20 }}>›</Text>
           </Card>
@@ -120,13 +163,13 @@ export default function SchoolScreen() {
         </ScrollView>
       ) : school.alumniPending ? (
         <Card style={{ marginHorizontal: 16, alignItems: 'center', gap: 6, paddingVertical: 22 }}>
-          <Text style={{ fontSize: 40 }}>🔎</Text>
+          <GlyphTile icon="magnifyingglass" size={56} colors={[school.colors[0], '#0b0f1c']} />
           <Display size={22}>Checking the roster</Display>
           <Text style={{ color: p.mute, textAlign: 'center' }}>We haven&apos;t matched {school.name} alumni to Madden 27 and College Football 27 yet.</Text>
         </Card>
       ) : (
         <Card style={{ marginHorizontal: 16, alignItems: 'center', gap: 6, paddingVertical: 22 }}>
-          <Text style={{ fontSize: 40 }}>🎮</Text>
+          <GlyphTile icon="gamecontroller.fill" size={56} colors={[BRAND.orange, '#5a1505']} />
           <Display size={24}>You&apos;re Out of Luck</Display>
           <Text style={{ color: p.mute, textAlign: 'center' }}>No alumni from {school.name} are in Madden 27 or College Football 27 yet.</Text>
         </Card>
@@ -168,10 +211,28 @@ export default function SchoolScreen() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
             {schoolClips.map((c) => (
               <PressableScale key={c.id} onPress={() => router.push(`/comments/${c.id}`)} style={styles.thumb}>
-                <FieldArt colors={school.colors} num={c.num} compact />
+                <TeamArt school={school} big={`#${c.num}`} variant="compact" />
                 <Text style={styles.thumbText} numberOfLines={2}>
                   {c.caption}
                 </Text>
+              </PressableScale>
+            ))}
+          </ScrollView>
+        </>
+      ) : null}
+
+      {sameState.length ? (
+        <>
+          <SectionTitle>More in {STATE_NAME[school.state] ?? school.state}</SectionTitle>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
+            {sameState.map((s) => (
+              <PressableScale key={s.id} onPress={() => router.push(`/school/${s.id}`)} style={{ width: 96 }} accessibilityLabel={s.name}>
+                <Card style={{ alignItems: 'center', gap: 6, paddingHorizontal: 6 }}>
+                  <SchoolShield school={s} size={44} animate={false} />
+                  <Text style={{ color: p.ink, fontSize: 12, fontWeight: '800', textAlign: 'center' }} numberOfLines={2}>
+                    {s.name}
+                  </Text>
+                </Card>
               </PressableScale>
             ))}
           </ScrollView>
@@ -197,7 +258,7 @@ export default function SchoolScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingBottom: 22 },
+  hero: { alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingBottom: 26, overflow: 'hidden', minHeight: 360 },
   heroSub: { color: '#ffffffcc', fontWeight: '700', fontSize: 15 },
   stats: { flexDirection: 'row', gap: 8, marginTop: 8 },
   stat: { backgroundColor: '#ffffff1a', borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12, alignItems: 'center', minWidth: 96 },

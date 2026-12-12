@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SchoolShield } from '@/components/school-shield';
 import { GameCard } from '@/components/game-card';
-import { Card, Chip, Note, PressableScale, SectionTitle, TabHeader } from '@/components/ui';
+import { PlayoffGames } from '@/components/playoff-games';
+import { Card, Chip, GlyphTile, Note, PressableScale, SectionTitle, TabHeader } from '@/components/ui';
 import { schoolById } from '@/data';
 import { useStore } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
@@ -45,7 +46,13 @@ export default function ScoresScreen() {
           </PressableScale>
         </ScrollView>
 
-        <View style={{ flexDirection: 'row', gap: 8, marginHorizontal: 16, marginTop: 20, marginBottom: 12 }}>
+        <SectionTitle kicker="Real results" right={<Text onPress={() => router.push('/playoffs')} style={{ color: '#2b5bff', fontWeight: '800' }}>Brackets</Text>}>
+          Texas playoffs
+        </SectionTitle>
+        <PlayoffGames />
+
+        <SectionTitle kicker="Demo games to try live chat and pick'em">Sample games</SectionTitle>
+        <View style={{ flexDirection: 'row', gap: 8, marginHorizontal: 16, marginBottom: 12 }}>
           <Chip label="My teams" on={mode === 'mine'} onPress={() => setMode('mine')} small />
           <Chip label="All games" on={mode === 'all'} onPress={() => setMode('all')} small />
         </View>
@@ -53,12 +60,12 @@ export default function ScoresScreen() {
           sorted.map((g) => <GameCard key={g.id} g={g} />)
         ) : (
           <Card style={{ marginHorizontal: 16, alignItems: 'center', gap: 6 }}>
-            <Text style={{ fontSize: 34 }}>🏟️</Text>
+            <GlyphTile icon="sportscourt.fill" size={52} />
             <Text style={{ color: p.ink, fontWeight: '800' }}>No games for your teams this week</Text>
             <Text style={{ color: p.mute, textAlign: 'center' }}>Follow more schools, or switch to All games.</Text>
           </Card>
         )}
-        <Note>Scores here are sample games. Final scores get a Verified check once both coaches confirm them.</Note>
+        <Note>Sample games are made up so you can try live chat, play-by-play and pick&apos;em. Real results are in Texas playoffs above.</Note>
       </ScrollView>
     </View>
   );

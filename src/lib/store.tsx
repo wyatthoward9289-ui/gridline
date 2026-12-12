@@ -22,8 +22,10 @@ type Persisted = {
   quizBest: Record<string, number>;
   picks: Record<string, 'home' | 'away'>;
   liked: Record<string, boolean>;
+  recent: string[];
   appearance: Appearance;
   accent: string;
+  bracketPicks: Record<string, string>; // playoff game id → picked team name
 };
 
 const DEFAULTS: Persisted = {
@@ -37,8 +39,10 @@ const DEFAULTS: Persisted = {
   quizBest: {},
   picks: {},
   liked: {},
-  appearance: 'system',
+  recent: [],
+  appearance: 'dark',
   accent: 'gridline',
+  bracketPicks: {},
 };
 const KEY = 'gridline.v1';
 
@@ -49,6 +53,7 @@ type Store = Persisted & {
   update: (patch: Partial<Persisted>) => void;
   toggleFollow: (schoolId: string) => void;
   toggleLike: (clipId: string) => void;
+  addRecent: (schoolId: string) => void;
   setToggle: (k: keyof Toggles, v: boolean) => void;
   addClip: (clip: Clip) => void;
   addComment: (clipId: string, text: string) => void;
@@ -90,6 +95,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     [],
   );
   const toggleLike = useCallback((id: string) => setState((s) => ({ ...s, liked: { ...s.liked, [id]: !s.liked[id] } })), []);
+  const addRecent = useCallback((id: string) => setState((s) => (s.recent[0] === id ? s : { ...s, recent: [id, ...s.recent.filter((x) => x !== id)].slice(0, 8) })), []);
   const setToggle = useCallback((k: keyof Toggles, v: boolean) => setState((s) => ({ ...s, toggles: { ...s.toggles, [k]: v } })), []);
   const addClip = useCallback((clip: Clip) => setClips((c) => [clip, ...c]), []);
   const newComment = (text: string): Comment => ({ id: `u${Date.now()}`, user: 'you', text, mine: true });
@@ -108,8 +114,8 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
   );
 
   const value = useMemo(
-    () => ({ ...state, ready, clips, games, update, toggleFollow, toggleLike, setToggle, addClip, addComment, deleteComment, addChat }),
-    [state, ready, clips, games, update, toggleFollow, toggleLike, setToggle, addClip, addComment, deleteComment, addChat],
+    () => ({ ...state, ready, clips, games, update, toggleFollow, toggleLike, addRecent, setToggle, addClip, addComment, deleteComment, addChat }),
+    [state, ready, clips, games, update, toggleFollow, toggleLike, addRecent, setToggle, addClip, addComment, deleteComment, addChat],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 };

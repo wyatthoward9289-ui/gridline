@@ -5,7 +5,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PlayDiagram } from '@/components/play-diagram';
-import { Button, Display, PressableScale, tap } from '@/components/ui';
+import { Button, Display, PressableScale, tap, GlyphTile } from '@/components/ui';
 import { buildQuiz, type QuizKind } from '@/data/quizzes';
 import { useStore } from '@/lib/store';
 import { BRAND, usePalette } from '@/lib/theme';
@@ -51,7 +51,7 @@ export default function QuizScreen() {
       <Stack.Screen options={{ title: kind === 'hs' ? 'HS football knowledge' : kind === 'sch' ? 'Know your schools' : 'In-game knowledge' }} />
       {done ? (
         <Animated.View entering={FadeIn} style={{ alignItems: 'center', gap: 12, paddingTop: 30 }}>
-          <Text style={{ fontSize: 64 }}>{score >= questions.length - 1 ? '🏆' : score >= questions.length / 2 ? '🔥' : '📚'}</Text>
+          <GlyphTile icon={score >= questions.length - 1 ? 'trophy.fill' : score >= questions.length / 2 ? 'flame.fill' : 'book.fill'} size={88} colors={[BRAND.orange, '#5a1505']} />
           <Display size={44}>
             {score} / {questions.length}
           </Display>

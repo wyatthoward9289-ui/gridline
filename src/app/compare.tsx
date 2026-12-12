@@ -8,7 +8,7 @@ import { Button, Card, Display, Note, PressableScale, SectionTitle } from '@/com
 import { findSchool, SCHOOLS, STATE_NAME, stateLabel, type School } from '@/data';
 import { BRAND, usePalette } from '@/lib/theme';
 
-const rankOf = (s: School, scope: 'National' | 'State') => s.ranks?.find((r) => r.scope === scope)?.rank;
+const rankOf = (s: School, scope: 'National' | 'State' | 'Regional') => s.ranks?.find((r) => r.scope === scope)?.rank;
 
 const Picker = ({ onPick, not }: { onPick: (id: string) => void; not?: string }) => {
   const p = usePalette();
@@ -64,7 +64,7 @@ export default function CompareScreen() {
 
   const rows: [string, (s: School) => string, ((s: School) => number | undefined)?, boolean?][] = [
     ['National rank', (s) => (rankOf(s, 'National') ? `#${rankOf(s, 'National')}` : '–'), (s) => rankOf(s, 'National'), true],
-    ['State rank', (s) => (rankOf(s, 'State') ? `#${rankOf(s, 'State')} in ${s.state}` : '–'), (s) => rankOf(s, 'State'), true],
+    ['State rank', (s) => (rankOf(s, 'State') ? `#${rankOf(s, 'State')} in ${s.state}` : rankOf(s, 'Regional') ? `#${rankOf(s, 'Regional')} Mtn West` : '–')],
     ['Type', (s) => s.kind ?? '–'],
     ['In Madden 27', (s) => (s.alumniPending && !s.gameAlumni.length ? 'Not checked' : String(s.gameAlumni.length)), (s) => (s.alumniPending && !s.gameAlumni.length ? undefined : s.gameAlumni.length)],
     ['Top Madden OVR', (s) => (s.gameAlumni.length ? String(Math.max(...s.gameAlumni.map((g) => g.ovr))) : '–'), (s) => (s.gameAlumni.length ? Math.max(...s.gameAlumni.map((g) => g.ovr)) : undefined)],

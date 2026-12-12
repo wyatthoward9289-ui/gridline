@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GridlineMark } from '@/components/gridline-mark';
 import { SchoolShield } from '@/components/school-shield';
 import { Avatar, Button, Display, PressableScale, tap } from '@/components/ui';
-import { INTERESTS, ONBOARD_STATES, ROLES, SCHOOLS, STATE_EMOJI, STATE_NAME } from '@/data';
+import { INTERESTS, ONBOARD_STATES, ROLES, SCHOOLS, STATE_NAME } from '@/data';
 import { pickAvatar } from '@/lib/pick';
 import { isFlagged } from '@/lib/safety';
 import { useStore } from '@/lib/store';
@@ -107,7 +107,7 @@ export default function Onboarding() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ marginHorizontal: -20 }} contentInset={{ left: 20, right: 20 }}>
               <View style={{ width: 12 }} />
               {ONBOARD_STATES.map((s) => (
-                <OChip key={s} label={`${STATE_EMOJI[s]} ${STATE_NAME[s]}`} on={st === s} onPress={() => setSt(s)} />
+                <OChip key={s} label={STATE_NAME[s] ?? s} on={st === s} onPress={() => setSt(s)} />
               ))}
               <View style={{ width: 12 }} />
             </ScrollView>
@@ -131,7 +131,7 @@ export default function Onboarding() {
               })}
               {stateSchools.length === 0 ? (
                 <Text style={[styles.sub, { textAlign: 'center', marginTop: 20 }]}>
-                  {STATE_EMOJI[st]} {STATE_NAME[st]} schools are coming soon. You can still follow schools from other states in Search.
+                  {STATE_NAME[st]} schools are coming soon. You can still follow schools from other states in Search.
                 </Text>
               ) : null}
             </View>
@@ -149,7 +149,7 @@ export default function Onboarding() {
               style={{ alignSelf: 'center', alignItems: 'center', gap: 6, marginVertical: 8 }}
               accessibilityLabel="Add a profile picture">
               <Avatar name={name || '?'} uri={avatar} size={96} color={BRAND.orange} />
-              <Text style={{ color: '#fff', fontWeight: '700' }}>{avatar ? 'Change photo' : '📷 Add a profile picture'}</Text>
+              <Text style={{ color: '#fff', fontWeight: '700' }}>{avatar ? 'Change photo' : 'Add a profile picture'}</Text>
             </PressableScale>
             <TextInput
               value={name}

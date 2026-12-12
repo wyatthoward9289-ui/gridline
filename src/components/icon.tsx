@@ -7,6 +7,10 @@ const FALLBACK: Partial<Record<string, string>> = {
   'paperplane.fill': '➤', 'plus': '+', 'xmark': '✕', 'chevron.left': '‹', 'chevron.right': '›', 'magnifyingglass': '🔍',
   'checkmark.seal.fill': '✔︎', 'trash': '🗑', 'lock.fill': '🔒', 'play.fill': '▶', 'camera.fill': '📷', 'gearshape.fill': '⚙️',
   'star.fill': '★', 'arrow.up': '▲', 'arrow.down': '▼', 'shield.lefthalf.filled': '🛡', 'square.and.arrow.up': '⇪',
+  'scalemass.fill': '⚖︎', 'gamecontroller.fill': '🎮', 'football.fill': '🏈', 'sportscourt.fill': '🏟', 'trophy.fill': '🏆', 'flame.fill': '🔥',
+  'book.fill': '📘', 'brain.head.profile': '🧠', 'list.bullet.clipboard.fill': '📋', 'building.columns.fill': '🏫', 'iphone': '📱', 'sun.max.fill': '☀︎',
+  'moon.fill': '☾', 'newspaper.fill': '📰', 'signature': '✍︎', 'dot.radiowaves.left.and.right': '◉', 'person.crop.circle.badge.questionmark': '?',
+  'chart.bar.fill': '▤', 'bell.badge.fill': '🔔', 'arrow.up.arrow.down': '⇅', 'info.circle.fill': 'ⓘ', 'chevron.up': '▲', 'chevron.down': '▼',
   'music.note': '♪', 'video.fill': '🎥', 'checkmark': '✓', 'flag.fill': '⚑', 'eye.slash': '🙈', 'link': '🔗',
 };
 

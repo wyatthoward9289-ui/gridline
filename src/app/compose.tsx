@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FieldArt } from '@/components/field-art';
+import { TeamArt } from '@/components/team-art';
 import { SchoolShield } from '@/components/school-shield';
 import { Button, Chip, PressableScale, SectionTitle } from '@/components/ui';
 import { SCHOOLS, schoolById } from '@/data';
@@ -64,7 +64,7 @@ export default function Compose() {
   return (
     <ScrollView style={{ backgroundColor: p.bg }} contentContainerStyle={{ paddingBottom: insets.bottom + 30 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <PressableScale onPress={pick} style={styles.preview} accessibilityLabel="Choose a video">
-        {videoUri ? <Preview uri={videoUri} /> : <FieldArt colors={s.colors} num={num || '#'} compact />}
+        {videoUri ? <Preview uri={videoUri} /> : <TeamArt school={s} big={num ? `#${num}` : undefined} variant="compact" />}
         <View style={styles.pickBtn}>
           <Text style={{ color: '#fff', fontWeight: '800' }}>{videoUri ? '🎥 Change video' : '🎥 Choose a video'}</Text>
         </View>

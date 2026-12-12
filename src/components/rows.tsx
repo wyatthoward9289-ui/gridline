@@ -8,14 +8,14 @@ import { useStore } from '@/lib/store';
 import { BRAND, usePalette } from '@/lib/theme';
 
 const rankLine = (school: School) => {
-  const nat = school.ranks?.find((r) => r.scope === 'National');
-  const st = school.ranks?.find((r) => r.scope === 'State');
-  if (nat) return `No. ${nat.rank} nationally`;
-  if (st) return `No. ${st.rank} in ${school.state}`;
+  const nat = school.ranks?.find((r) => r.key === 'US') ?? school.ranks?.find((r) => r.key === 'H300');
+  const st = school.ranks?.find((r) => r.scope !== 'National');
+  if (nat) return `No. ${nat.rank} nationally${nat.key === 'H300' ? ' (HSFA)' : ''}`;
+  if (st) return `No. ${st.rank} in ${st.scope === 'Regional' ? 'Mountain West' : school.state}`;
   return school.gameAlumni.length ? `${school.gameAlumni.length} in Madden 27` : school.kind ?? '';
 };
 
-export const SchoolRow = ({ school, rank, animate = true }: { school: School; rank?: number; animate?: boolean }) => {
+export const SchoolRow = ({ school, rank, animate = true, meta }: { school: School; rank?: number; animate?: boolean; meta?: string }) => {
   const p = usePalette();
   const router = useRouter();
   const { follows } = useStore();
@@ -32,8 +32,8 @@ export const SchoolRow = ({ school, rank, animate = true }: { school: School; ra
           {school.sample ? <SamplePill /> : null}
         </View>
         <Text style={{ color: p.mute, fontSize: 13 }} numberOfLines={1}>
-          {school.city}, {stateLabel(school.state)}
-          {rankLine(school) ? ` · ${rankLine(school)}` : ''}
+          {school.city ? `${school.city}, ` : ''}{stateLabel(school.state)}
+          {meta ? ` · ${meta}` : rankLine(school) ? ` · ${rankLine(school)}` : ''}
         </Text>
       </View>
       {follows.includes(school.id) ? <Pill label="FOLLOWING" color={BRAND.blue} /> : null}

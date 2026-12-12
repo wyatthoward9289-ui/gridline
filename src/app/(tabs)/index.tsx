@@ -1,237 +1,282 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useVideoPlayer, VideoView } from 'expo-video';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { useEffect } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FieldArt } from '@/components/field-art';
 import { Icon } from '@/components/icon';
+import { SchoolRow } from '@/components/rows';
 import { SchoolShield } from '@/components/school-shield';
-import { Display, Pill, PressableScale, TabHeader, tap } from '@/components/ui';
-import { NEWS, schoolById, STATE_EMOJI, STATE_NAME, type Clip } from '@/data';
+import { TeamArt } from '@/components/team-art';
+import { Card, Hud, PressableScale, SectionTitle, TabHeader } from '@/components/ui';
+import { NEWS, PLAYERS, schoolById, SCHOOLS, STATE_NAME } from '@/data';
+import { TX_BRACKETS, withLive } from '@/data/playoffs';
+import { stateRankings } from '@/data/schools-ranked';
+import { agoLabel, useLive } from '@/lib/live';
 import { useStore } from '@/lib/store';
-import { BRAND, formatCount } from '@/lib/theme';
+import { BRAND, FONT, formatCount, usePalette } from '@/lib/theme';
 
-type Feed = 'following' | 'foryou' | 'state' | 'news';
-
-const ClipVideo = ({ uri, active }: { uri: string; active: boolean }) => {
-  const player = useVideoPlayer(uri, (p) => {
-    p.loop = true;
-  });
+const LiveDot = () => {
+  const reduced = useReducedMotion();
+  const o = useSharedValue(1);
   useEffect(() => {
-    if (active) player.play();
-    else player.pause();
-  }, [active, player]);
-  return <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />;
+    if (!reduced) o.set(withRepeat(withTiming(0.25, { duration: 700 }), -1, true));
+  }, [o, reduced]);
+  const st = useAnimatedStyle(() => ({ opacity: o.value }));
+  return <Animated.View style={[styles.liveDot, st]} />;
 };
 
-const ClipCard = memo(function ClipCard({ clip, height, active, bottomPad }: { clip: Clip; height: number; active: boolean; bottomPad: number }) {
+// The biggest real game right now: a Texas state semifinal, preferring one with a team you follow.
+const DAY_ORDER: Record<string, number> = { Thu: 0, Fri: 1, Sat: 2 };
+const PlayoffHero = () => {
   const router = useRouter();
-  const { liked, toggleLike, toggles, profile } = useStore();
-  const school = schoolById(clip.school);
-  const isLiked = !!liked[clip.id];
-  const visibleComments = clip.comments.filter((c) => !c.hidden).length;
-  const heart = useSharedValue(0);
-  const heartStyle = useAnimatedStyle(() => ({ opacity: heart.value, transform: [{ scale: 0.6 + heart.value * 0.6 }] }));
-  const lastTap = useRef(0);
-
-  const onSurfacePress = () => {
-    const now = Date.now();
-    if (now - lastTap.current < 280) {
-      if (!isLiked) toggleLike(clip.id);
-      tap();
-      heart.set(withSequence(withSpring(1, { duration: 250 }), withTiming(0, { duration: 500 })));
-    }
-    lastTap.current = now;
-  };
-
-  const author = clip.mine ? profile.name : clip.user;
+  const { feed } = useLive();
+  const { follows } = useStore();
+  const followed = new Set(follows.map((id) => schoolById(id)?.name).filter(Boolean));
+  const semis = withLive(TX_BRACKETS, feed.games).flatMap((b) => b.rounds[1].games.map((g) => ({ g, label: b.label })));
+  const open = semis.filter(({ g }) => g.status !== 'final').sort((a, b) => (a.g.status === 'live' ? -1 : 0) - (b.g.status === 'live' ? -1 : 0) || (DAY_ORDER[a.g.when?.slice(0, 3) ?? ''] ?? 9) - (DAY_ORDER[b.g.when?.slice(0, 3) ?? ''] ?? 9));
+  const mine = open.find(({ g }) => [g.a.name, g.b.name].some((n) => [...followed].some((f) => n === f || n.endsWith(` ${f}`))));
+  const pick = mine ?? open[0];
+  if (!pick) return null;
+  const { g, label } = pick;
+  const live = g.status === 'live';
   return (
-    <View style={{ height, backgroundColor: '#000' }}>
-      {clip.videoUri && !toggles.dataSaver ? <ClipVideo uri={clip.videoUri} active={active && toggles.autoplay} /> : <FieldArt colors={school.colors} num={clip.num} />}
-      <Pressable style={StyleSheet.absoluteFill} onPress={onSurfacePress} accessibilityLabel="Double tap to like" />
-      <Animated.View pointerEvents="none" style={[styles.bigHeart, heartStyle]}>
-        <Text style={{ fontSize: 110 }}>❤️</Text>
-      </Animated.View>
-
-      <View style={[styles.rail, { bottom: bottomPad + 16 }]}>
-        <PressableScale onPress={() => router.push(`/school/${school.id}`)} accessibilityLabel={`Open ${school.name}`}>
-          <SchoolShield school={school} size={50} />
-        </PressableScale>
-        <PressableScale onPress={() => toggleLike(clip.id)} accessibilityLabel={isLiked ? 'Unlike' : 'Like'} style={styles.railBtn}>
-          <Icon name={isLiked ? 'heart.fill' : 'heart'} size={30} color={isLiked ? BRAND.orange : '#fff'} />
-          <Text style={styles.railText}>{formatCount(clip.likes + (isLiked ? 1 : 0))}</Text>
-        </PressableScale>
-        <PressableScale onPress={() => router.push(`/comments/${clip.id}`)} accessibilityLabel="Comments" style={styles.railBtn}>
-          <Icon name="bubble.right.fill" size={28} />
-          <Text style={styles.railText}>{visibleComments}</Text>
-        </PressableScale>
-        <PressableScale
-          onPress={() => Share.share({ message: `${clip.caption} (via Gridline)` }).catch(() => {})}
-          accessibilityLabel="Share"
-          style={styles.railBtn}>
-          <Icon name="paperplane.fill" size={26} />
-          <Text style={styles.railText}>Share</Text>
-        </PressableScale>
-      </View>
-
-      <View style={[styles.meta, { bottom: bottomPad + 14 }]} pointerEvents="box-none">
-        <Pressable
-          disabled={!clip.playerId}
-          onPress={() => clip.playerId && router.push(`/player/${clip.playerId}`)}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
-          <Text style={styles.user}>{author}</Text>
-          {clip.verified ? <Icon name="checkmark.seal.fill" size={16} color="#5aa0ff" /> : null}
-        </Pressable>
-        <View style={{ flexDirection: 'row', gap: 6, marginTop: 6 }}>
-          <Pill label={clip.tag.toUpperCase()} color={BRAND.orange} solid />
-          <Pill label={`${school.name.toUpperCase()}`} color="#ffffff" />
-          {clip.sample ? <Pill label="SAMPLE" color="#c9ccd8" /> : null}
+    <PressableScale onPress={() => router.push('/playoffs')} style={{ marginHorizontal: 16, marginTop: 14 }} accessibilityLabel={`${label} state semifinal: ${g.a.name} vs ${g.b.name}`}>
+      <LinearGradient colors={[BRAND.blueDeep, '#0b0f1c']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.live}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          {live ? <LiveDot /> : null}
+          <Hud color="#fff">{`${live ? 'Live now' : mine ? 'Your team plays' : 'Up next'} · UIL ${label} state semifinal`}</Hud>
         </View>
-        <Text style={styles.caption} numberOfLines={3}>
-          {clip.caption}
-        </Text>
-        <Text style={styles.sound} numberOfLines={1}>
-          ♪ {clip.sound}
-        </Text>
-      </View>
-    </View>
-  );
-});
-
-const NewsFeed = ({ top, bottom }: { top: number; bottom: number }) => {
-  const router = useRouter();
-  return (
-    <ScrollView contentContainerStyle={{ paddingTop: top + 8, paddingBottom: bottom + 24, paddingHorizontal: 14, gap: 12 }} style={{ backgroundColor: '#05081c' }}>
-      <Display size={30} color="#fff">
-        High school football news
-      </Display>
-      {NEWS.map((n) => {
-        const sch = schoolById(n.school);
-        return (
-          <PressableScale key={n.id} onPress={() => router.push(`/news/${n.id}`)} style={styles.news}>
-            <View style={[styles.newsArt, { backgroundColor: sch.colors[0] }]}>
-              <Text style={{ fontSize: 34 }}>{n.emoji}</Text>
-            </View>
-            <View style={{ flex: 1, gap: 4 }}>
-              <Text style={{ color: BRAND.orange, fontWeight: '800', fontSize: 12 }}>{n.kicker.toUpperCase()}</Text>
-              <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16, lineHeight: 20 }}>{n.title}</Text>
-              <Text style={{ color: '#9aa0b4', fontSize: 12.5 }}>
-                {n.when} · {n.real ? 'Fact-checked' : 'Sample story'}
-              </Text>
-            </View>
-          </PressableScale>
-        );
-      })}
-    </ScrollView>
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
+          {[
+            [g.a, g.sa],
+            [g.b, g.sb],
+          ].map(([t, sc], i) => {
+            const team = t as typeof g.a;
+            return (
+              <View key={i} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
+                <Text style={{ color: '#fff', fontWeight: '900', fontSize: 18, textAlign: 'center' }} numberOfLines={2}>
+                  {team.name}
+                </Text>
+                <Text style={{ color: '#ffffffaa', fontFamily: FONT.mono, fontSize: 12 }}>{sc !== undefined ? String(sc) : team.record ?? ''}</Text>
+              </View>
+            );
+          })}
+        </View>
+        <Text style={{ color: '#ffffffcc', fontSize: 13, textAlign: 'center' }}>{[g.when, g.site].filter(Boolean).join(' · ')}</Text>
+        <Text style={{ color: BRAND.orange, fontSize: 12.5, fontWeight: '800', textAlign: 'center' }}>See all 10 brackets ›</Text>
+      </LinearGradient>
+    </PressableScale>
   );
 };
 
-export default function ClipsScreen() {
+// Texas state semifinals at a glance; tap through to the full brackets.
+const PlayoffStrip = () => {
+  const p = usePalette();
+  const router = useRouter();
+  const { feed } = useLive();
+  const semis = withLive(TX_BRACKETS, feed.games).flatMap((b) => b.rounds[1].games.map((g) => ({ g, label: b.label.replace('Division ', 'D') })));
+  const order = { live: 0, scheduled: 1, final: 2 } as const;
+  const day = (w?: string) => DAY_ORDER[w?.slice(0, 3) ?? ''] ?? 9;
+  const list = [...semis].sort((a, b) => order[a.g.status] - order[b.g.status] || day(a.g.when) - day(b.g.when));
+  return (
+    <>
+      <SectionTitle kicker={`UIL state semifinals · updated ${agoLabel(feed.updatedAt)}`} right={<Text onPress={() => router.push('/playoffs')} style={{ color: BRAND.blue, fontWeight: '800' }}>Brackets</Text>}>
+        Texas playoffs
+      </SectionTitle>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
+        {list.map(({ g, label }) => {
+          const done = g.status === 'final' && g.sa !== undefined && g.sb !== undefined;
+          const aWon = done && g.sa! > g.sb!;
+          return (
+            <PressableScale key={g.id} onPress={() => router.push('/playoffs')} accessibilityLabel={`${label}: ${g.a.name} vs ${g.b.name}`} style={[styles.semi, { backgroundColor: p.card, borderColor: p.line }]}>
+              <Hud color={done ? p.mute : BRAND.orange}>{`${label} · ${done ? 'Final' : g.when ?? ''}`}</Hud>
+              {[
+                [g.a.name, g.sa, aWon],
+                [g.b.name, g.sb, done && !aWon],
+              ].map(([n, sc, w]) => (
+                <View key={String(n)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Text numberOfLines={1} style={{ flex: 1, color: done && !w ? p.mute : p.ink, fontWeight: w ? '900' : '700', fontSize: 13.5 }}>
+                    {String(n)}
+                  </Text>
+                  {sc !== undefined ? <Text style={{ color: w ? p.ink : p.mute, fontWeight: '900', fontFamily: FONT.mono }}>{String(sc)}</Text> : null}
+                </View>
+              ))}
+            </PressableScale>
+          );
+        })}
+      </ScrollView>
+    </>
+  );
+};
+
+export default function HomeScreen() {
+  const p = usePalette();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { clips, follows, homeState } = useStore();
-  const [feed, setFeed] = useState<Feed>('foryou');
-  const [height, setHeight] = useState(0);
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const tabBarSpace = insets.bottom + 56;
-
-  const data = useMemo(() => {
-    if (feed === 'following') return clips.filter((c) => follows.includes(c.school));
-    if (feed === 'state') return clips.filter((c) => schoolById(c.school).state === homeState);
-    return clips;
-  }, [clips, feed, follows, homeState]);
-
-  const onViewable = useCallback(({ viewableItems }: { viewableItems: { item: Clip }[] }) => {
-    if (viewableItems[0]) setActiveId(viewableItems[0].item.id);
-  }, []);
-  const renderItem = useCallback(
-    ({ item, index }: { item: Clip; index: number }) => (
-      <ClipCard clip={item} height={height} active={activeId ? activeId === item.id : index === 0} bottomPad={tabBarSpace} />
-    ),
-    [height, activeId, tabBarSpace],
-  );
-
-  const feeds: [Feed, string][] = [
-    ['following', 'Following'],
-    ['foryou', 'For you'],
-    ['state', `${STATE_EMOJI[homeState] ?? ''} ${STATE_NAME[homeState] ?? homeState}`],
-    ['news', 'News'],
-  ];
+  const { profile, follows, clips, homeState } = useStore();
+  const national = stateRankings(SCHOOLS, 'H300').slice(0, 5);
+  const homeList = stateRankings(SCHOOLS, homeState).slice(0, 5);
+  const topClips = [...clips].sort((a, b) => b.likes - a.likes).slice(0, 6);
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Friday night lights';
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#000' }} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
-      {feed === 'news' ? (
-        <NewsFeed top={insets.top + 100} bottom={tabBarSpace} />
-      ) : height > 0 && data.length > 0 ? (
-        <FlatList
-          key={feed}
-          data={data}
-          keyExtractor={(c) => c.id}
-          renderItem={renderItem}
-          pagingEnabled
-          showsVerticalScrollIndicator={false}
-          decelerationRate="fast"
-          getItemLayout={(_, i) => ({ length: height, offset: height * i, index: i })}
-          onViewableItemsChanged={onViewable}
-          viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
-          windowSize={3}
-          contentInsetAdjustmentBehavior="never"
-        />
-      ) : height > 0 ? (
-        <View style={styles.empty}>
-          <Text style={{ fontSize: 44 }}>🏈</Text>
-          <Text style={{ color: '#fff', fontWeight: '800', fontSize: 18, textAlign: 'center' }}>
-            {feed === 'following' ? 'No clips from schools you follow yet' : 'No clips from your state yet'}
-          </Text>
-          <Text style={{ color: '#9aa0b4', textAlign: 'center' }}>Follow more schools in Search, or check the For you feed.</Text>
+    <View style={{ flex: 1, backgroundColor: p.bg }}>
+      <TabHeader title="Gridline" />
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 90 }}>
+        <View style={{ paddingHorizontal: 16, paddingTop: 4, gap: 2 }}>
+          <Hud>{greet}</Hud>
+          <Text style={{ color: p.ink, fontSize: 26, fontWeight: '800', letterSpacing: -0.5 }}>{profile.name ? `What's good, ${profile.name.split(' ')[0]}` : "What's good"}</Text>
         </View>
-      ) : null}
 
-      <View style={styles.overlay} pointerEvents="box-none">
-        <TabHeader title="Clips" dark />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 18, paddingHorizontal: 16 }}>
-          {feeds.map(([k, label]) => (
-            <Pressable
-              key={k}
-              onPress={() => {
-                tap();
-                setFeed(k);
-                setActiveId(null);
-              }}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: feed === k }}
-              style={{ minHeight: 40, justifyContent: 'center' }}>
-              <Text style={[styles.feedTab, feed === k && styles.feedTabOn]}>{label}</Text>
-              {feed === k ? <View style={[styles.feedBar, { backgroundColor: BRAND.orange }]} /> : null}
-            </Pressable>
-          ))}
+        <PlayoffHero />
+
+        <PlayoffStrip />
+
+        <SectionTitle kicker={`${follows.length} following`} right={<Text onPress={() => router.push('/search')} style={{ color: BRAND.blue, fontWeight: '800' }}>Add</Text>}>
+          Your teams
+        </SectionTitle>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 16 }}>
+          {follows.map((id) => {
+            const s = schoolById(id);
+            if (!s) return null;
+            const r = s.ranks?.find((x) => x.scope !== 'National');
+            return (
+              <PressableScale key={id} onPress={() => router.push(`/school/${id}`)} style={{ width: 78, alignItems: 'center', gap: 5 }} accessibilityLabel={s.name}>
+                <View>
+                  <SchoolShield school={s} size={58} />
+                  {r ? (
+                    <View style={[styles.rankBadge, { backgroundColor: BRAND.orange, borderColor: p.bg }]}>
+                      <Text style={{ color: '#fff', fontWeight: '900', fontSize: 11 }}>#{r.rank}</Text>
+                    </View>
+                  ) : null}
+                </View>
+                <Text numberOfLines={1} style={{ color: p.ink, fontWeight: '700', fontSize: 12 }}>
+                  {s.name}
+                </Text>
+              </PressableScale>
+            );
+          })}
+          {follows.length === 0 ? <Text style={{ color: p.mute, paddingVertical: 20 }}>Follow schools to see them here.</Text> : null}
         </ScrollView>
-      </View>
 
-      <PressableScale onPress={() => router.push('/compose')} accessibilityLabel="Post a clip" style={[styles.fab, { backgroundColor: BRAND.orange, top: insets.top + 98 }]}>
-        <Icon name="plus" size={22} />
-      </PressableScale>
+        <SectionTitle kicker="Trending" right={<Text onPress={() => router.push('/clips')} style={{ color: BRAND.blue, fontWeight: '800' }}>Watch</Text>}>
+          Top clips
+        </SectionTitle>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
+          {topClips.map((c) => {
+            const s = schoolById(c.school);
+            return (
+              <PressableScale key={c.id} onPress={() => router.push(`/comments/${c.id}`)} style={styles.clip} accessibilityLabel={c.caption}>
+                <TeamArt school={s} big={`#${c.num}`} variant="compact" />
+                <View style={{ padding: 10, gap: 4 }}>
+                  <Hud color="#fff">{c.tag}</Hud>
+                  <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13 }} numberOfLines={2}>
+                    {c.caption}
+                  </Text>
+                  <Text style={{ color: '#ffffffaa', fontSize: 12, fontWeight: '700' }}>♥ {formatCount(c.likes)}</Text>
+                </View>
+              </PressableScale>
+            );
+          })}
+        </ScrollView>
+
+        <SectionTitle kicker="HSFA 300 · Nov 30, 2026" right={<Text onPress={() => router.push('/rankings?list=H300')} style={{ color: BRAND.blue, fontWeight: '800' }}>Top 100</Text>}>
+          National rankings
+        </SectionTitle>
+        <Card style={{ marginHorizontal: 16, paddingVertical: 0, paddingHorizontal: 0, overflow: 'hidden' }}>
+          {national.map((s, i) => (
+            <SchoolRow key={s.id} school={s} rank={i + 1} animate={false} meta={s.ranks?.find((r) => r.key === 'H300')?.record} />
+          ))}
+        </Card>
+
+        {homeList.length ? (
+          <>
+            <SectionTitle kicker="Your state" right={<Text onPress={() => router.push(`/rankings?list=${homeState}`)} style={{ color: BRAND.blue, fontWeight: '800' }}>Top 25</Text>}>
+              {STATE_NAME[homeState] ?? homeState} rankings
+            </SectionTitle>
+            <Card style={{ marginHorizontal: 16, paddingVertical: 0, paddingHorizontal: 0, overflow: 'hidden' }}>
+              {homeList.map((s, i) => (
+                <SchoolRow key={s.id} school={s} rank={i + 1} animate={false} />
+              ))}
+            </Card>
+          </>
+        ) : null}
+
+        <SectionTitle kicker="Class of 2027" right={<Text onPress={() => router.push('/recruiting')} style={{ color: BRAND.blue, fontWeight: '800' }}>Recruiting</Text>}>
+          Prospects to watch
+        </SectionTitle>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>
+          {[...PLAYERS]
+            .sort((a, b) => b.rating - a.rating)
+            .slice(0, 6)
+            .map((pl) => {
+              const s = schoolById(pl.school);
+              return (
+                <PressableScale key={pl.id} onPress={() => router.push(`/player/${pl.id}`)} style={styles.prospect} accessibilityLabel={pl.name}>
+                  <TeamArt school={s} big={pl.pos} variant="compact" />
+                  <View style={{ padding: 10, gap: 2 }}>
+                    <Text style={{ color: '#fff', fontFamily: FONT.display, fontSize: 30, lineHeight: 32 }}>{pl.rating}</Text>
+                    <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13 }} numberOfLines={1}>
+                      {pl.name}
+                    </Text>
+                    <Hud color="#ffffffb3">Sample · {pl.pos}</Hud>
+                  </View>
+                </PressableScale>
+              );
+            })}
+        </ScrollView>
+
+        <SectionTitle kicker="Headlines">News</SectionTitle>
+        {NEWS.slice(0, 4).map((n) => {
+          const s = schoolById(n.school);
+          return (
+            <PressableScale key={n.id} onPress={() => router.push(`/news/${n.id}`)} style={{ marginHorizontal: 16, marginBottom: 8 }}>
+              <Card style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+                <View style={[styles.newsArt, { backgroundColor: s.colors[0] }]}>
+                  <SchoolShield school={s} size={34} animate={false} />
+                </View>
+                <View style={{ flex: 1, gap: 3 }}>
+                  <Hud color={BRAND.orange}>{n.kicker}</Hud>
+                  <Text style={{ color: p.ink, fontWeight: '800', fontSize: 15, lineHeight: 19 }} numberOfLines={2}>
+                    {n.title}
+                  </Text>
+                  <Text style={{ color: p.mute, fontSize: 12 }}>
+                    {n.when} · {n.real ? 'Fact-checked' : 'Sample story'}
+                  </Text>
+                </View>
+              </Card>
+            </PressableScale>
+          );
+        })}
+
+        <PressableScale onPress={() => router.push('/play')} style={{ marginHorizontal: 16, marginTop: 18 }} accessibilityLabel="Play quizzes">
+          <LinearGradient colors={[BRAND.blue, BRAND.blueDeep, '#05070f']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.play}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Hud color="#ffffffcc">Play</Hud>
+              <Text style={{ color: '#fff', fontFamily: FONT.display, fontSize: 28, lineHeight: 30 }}>QUIZ YOURSELF</Text>
+              <Text style={{ color: '#ffffffcc', fontSize: 13.5 }}>Alumni, rankings, mascots and reading plays.</Text>
+            </View>
+            <Icon name="chevron.right" size={22} />
+          </LinearGradient>
+        </PressableScale>
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: { position: 'absolute', top: 0, left: 0, right: 0, paddingBottom: 6, experimental_backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0.55), transparent)' },
-  feedTab: { color: 'rgba(255,255,255,0.65)', fontWeight: '800', fontSize: 16 },
-  feedTabOn: { color: '#fff' },
-  feedBar: { position: 'absolute', bottom: 2, left: 0, right: 0, height: 3, borderRadius: 2 },
-  rail: { position: 'absolute', right: 10, alignItems: 'center', gap: 18 },
-  railBtn: { alignItems: 'center', gap: 3, minWidth: 48 },
-  railText: { color: '#fff', fontWeight: '800', fontSize: 12.5, textShadowColor: '#0008', textShadowRadius: 4 },
-  meta: { position: 'absolute', left: 14, right: 84 },
-  user: { color: '#fff', fontWeight: '900', fontSize: 16.5, textShadowColor: '#0008', textShadowRadius: 4 },
-  caption: { color: '#fff', fontSize: 15, lineHeight: 20, marginTop: 8, textShadowColor: '#0008', textShadowRadius: 4 },
-  sound: { color: 'rgba(255,255,255,0.8)', fontSize: 13, marginTop: 6 },
-  bigHeart: { position: 'absolute', alignSelf: 'center', top: '38%' },
-  news: { flexDirection: 'row', gap: 12, backgroundColor: '#11152a', borderRadius: 18, padding: 12, borderCurve: 'continuous' },
-  newsArt: { width: 74, height: 74, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, padding: 30 },
-  fab: { position: 'absolute', right: 14, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.35)' },
+  semi: { width: 190, borderWidth: 1, borderRadius: 14, padding: 11, gap: 5, borderCurve: 'continuous' },
+  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: BRAND.red },
+  live: { borderRadius: 22, padding: 16, gap: 6, borderCurve: 'continuous', borderWidth: 1, borderColor: '#ffffff1f' },
+  bug: { width: 200, borderRadius: 16, borderWidth: 1, padding: 12, gap: 6, borderCurve: 'continuous' },
+  bugRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  bugSwatch: { width: 10, height: 22, borderRadius: 3, borderWidth: 2 },
+  rankBadge: { position: 'absolute', right: -6, top: -4, borderRadius: 999, paddingHorizontal: 6, paddingVertical: 2, borderWidth: 2 },
+  clip: { width: 150, height: 220, borderRadius: 18, overflow: 'hidden', justifyContent: 'flex-end', borderCurve: 'continuous' },
+  prospect: { width: 130, height: 170, borderRadius: 18, overflow: 'hidden', justifyContent: 'flex-end', borderCurve: 'continuous' },
+  newsArt: { width: 56, height: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  play: { borderRadius: 22, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 12, borderCurve: 'continuous' },
 });

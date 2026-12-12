@@ -1,10 +1,9 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FieldArt } from '@/components/field-art';
+import { TeamArt } from '@/components/team-art';
 import { SchoolShield } from '@/components/school-shield';
 import { Card, Chip, CollegeBadge, Display, Note, Pill, PressableScale, SamplePill, SectionTitle, Segmented, Stars } from '@/components/ui';
 import { PLAYERS, schoolById } from '@/data';
@@ -48,7 +47,8 @@ export default function PlayerScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: p.bg }} contentContainerStyle={{ paddingBottom: insets.bottom + 30 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-      <LinearGradient colors={[school.colors[0], BRAND.navy]} style={[styles.hero, { paddingTop: insets.top + 50 }]}>
+      <View style={[styles.hero, { paddingTop: insets.top + 50 }]}>
+        <TeamArt school={school} variant="hero" big={player.pos} animate tag={`CLASS OF ${player.year} // ${school.name.toUpperCase()}`} />
         <View style={styles.posBig}>
           <Text style={{ color: '#fff', fontWeight: '900', fontSize: 26, fontStyle: 'italic' }}>{player.pos}</Text>
         </View>
@@ -65,7 +65,7 @@ export default function PlayerScreen() {
           <Stars n={player.stars} />
           <SamplePill />
         </View>
-      </LinearGradient>
+      </View>
 
       <Segmented
         items={[
@@ -82,7 +82,7 @@ export default function PlayerScreen() {
             {myClips.map((c) => (
               <View key={c.id} style={styles.tileWrap}>
               <PressableScale onPress={() => router.push(`/comments/${c.id}`)} outerStyle={{ width: '100%' }} style={styles.tile} accessibilityLabel={c.caption}>
-                <FieldArt colors={school.colors} num={c.num} compact />
+                <TeamArt school={school} big={`#${c.num}`} variant="compact" />
                 <View style={{ padding: 8 }}>
                   <Pill label={c.tag.toUpperCase()} color={BRAND.orange} solid />
                   <Text style={{ color: '#fff', fontWeight: '800', fontSize: 12, marginTop: 4 }}>♥ {formatCount(c.likes)}</Text>
@@ -167,7 +167,7 @@ export default function PlayerScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingBottom: 22 },
+  hero: { alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingBottom: 26, overflow: 'hidden', minHeight: 360 },
   posBig: { width: 84, height: 84, borderRadius: 42, backgroundColor: '#ffffff26', alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#ffffff66' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, padding: 16 },
   tileWrap: { width: '31.8%' },

@@ -4,7 +4,7 @@ import { Text } from 'react-native';
 import { BRAND, usePalette } from '@/lib/theme';
 
 // Web version (for trying Gridline in a phone browser): a bottom tab bar like the iPhone app.
-const ICONS: Record<string, string> = { index: '▶︎', scores: '🏟️', search: '🔍', recruiting: '⭐', play: '🎮' };
+const ICONS: Record<string, string> = { index: '⌂', clips: '▶︎', scores: '🏟️', search: '🔍', recruiting: '⭐' };
 
 export default function WebTabsLayout() {
   const p = usePalette();
@@ -18,11 +18,11 @@ export default function WebTabsLayout() {
         tabBarLabelStyle: { fontWeight: '700' },
         tabBarIcon: ({ focused }) => <Text style={{ fontSize: 18, opacity: focused ? 1 : 0.55 }}>{ICONS[route.name] ?? '•'}</Text>,
       })}>
-      <Tabs.Screen name="index" options={{ title: 'Clips' }} />
+      <Tabs.Screen name="index" options={{ title: 'Home' }} />
+      <Tabs.Screen name="clips" options={{ title: 'Clips' }} />
       <Tabs.Screen name="scores" options={{ title: 'Scores' }} />
-      <Tabs.Screen name="search" options={{ title: 'Search' }} />
+      <Tabs.Screen name="search" options={{ title: 'Explore' }} />
       <Tabs.Screen name="recruiting" options={{ title: 'Recruiting' }} />
-      <Tabs.Screen name="play" options={{ title: 'Play' }} />
     </Tabs>
   );
 }

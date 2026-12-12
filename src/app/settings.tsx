@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Platform, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/icon';
 import { SchoolShield } from '@/components/school-shield';
 import { Avatar, Button, Card, Chip, Note, PressableScale, SectionTitle } from '@/components/ui';
 import { ONBOARD_STATES, ROLES, SCHOOLS, stateLabel } from '@/data';
@@ -54,7 +55,7 @@ export default function Settings() {
           accessibilityLabel="Change profile picture">
           <Avatar name={profile.name} uri={profile.avatarUri} size={104} />
           <View style={[styles.camera, { backgroundColor: BRAND.orange }]}>
-            <Text style={{ fontSize: 15 }}>📷</Text>
+            <Icon name="camera.fill" size={16} />
           </View>
         </PressableScale>
         {profile.avatarUri ? (
@@ -125,9 +126,9 @@ export default function Settings() {
         <View style={styles.wrapRow}>
           {(
             [
-              ['system', '📱 Match iPhone'],
-              ['light', '☀️ Light'],
-              ['dark', '🌙 Dark'],
+              ['system', 'Match iPhone'],
+              ['light', 'Light'],
+              ['dark', 'Dark'],
             ] as const
           ).map(([k, label]) => (
             <Chip key={k} small label={label} on={store.appearance === k} onPress={() => update({ appearance: k })} />

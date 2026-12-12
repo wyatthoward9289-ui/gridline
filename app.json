@@ -10,7 +10,7 @@
     "android": {
       "package": "com.gridline.app",
       "adaptiveIcon": {
-        "backgroundColor": "#1a3cff",
+        "backgroundColor": "#05070f",
         "foregroundImage": "./assets/images/icon.png"
       },
       "permissions": [
@@ -27,7 +27,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0a1f9e",
+          "backgroundColor": "#05070f",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 120
         }

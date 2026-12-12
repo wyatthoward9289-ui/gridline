@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { SchoolShield } from '@/components/school-shield';
-import { Card, Pill, PressableScale } from '@/components/ui';
+import { Card, Pill, PressableScale, SamplePill } from '@/components/ui';
 import { schoolById, stateLabel, type Game } from '@/data';
 import { BRAND, usePalette } from '@/lib/theme';
 
@@ -34,7 +34,7 @@ export const GameCard = ({ g }: { g: Game }) => {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           {g.status === 'live' ? <Pill label="● LIVE" color={BRAND.red} solid /> : g.status === 'final' ? <Pill label="FINAL" color={p.mute} /> : <Pill label="UPCOMING" color={BRAND.blue} />}
           <Text style={{ color: p.mute, fontWeight: '700', fontSize: 13, flex: 1 }}>{g.label}</Text>
-          {g.status === 'final' ? <Text style={{ color: BRAND.green, fontWeight: '800', fontSize: 12 }}>✓ Verified</Text> : null}
+          <SamplePill />
           <Text style={{ color: p.mute, fontSize: 18 }}>›</Text>
         </View>
         <TeamLine id={g.away} score={g.awayScore} win={showScore && !homeWin} showScore={showScore} />

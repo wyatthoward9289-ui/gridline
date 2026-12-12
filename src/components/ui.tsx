@@ -1,4 +1,6 @@
 import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
+import type { SFSymbol } from 'expo-symbols';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { type ReactNode } from 'react';
@@ -55,7 +57,7 @@ export const Chip = ({ label, on, onPress, small }: { label: string; on?: boolea
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: !!on }}
-      style={[s.chip, small && { minHeight: 34, paddingHorizontal: 12 }, { backgroundColor: on ? p.blue : p.card, borderColor: on ? p.blue : p.line }]}>
+      style={[s.chip, small && { minHeight: 34, paddingHorizontal: 12 }, { backgroundColor: on ? p.blue : p.card, borderColor: on ? p.blue : p.line }, on && { boxShadow: `0 0 14px ${p.blue}66` }]}>
       <Text style={{ color: on ? '#fff' : p.ink, fontWeight: '700', fontSize: small ? 13 : 14.5 }}>{label}</Text>
     </PressableScale>
   );
@@ -71,17 +73,47 @@ export const SamplePill = () => <Pill label="SAMPLE" color="#8a8fa3" />;
 
 export const Card = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => {
   const p = usePalette();
-  return <View style={[s.card, { backgroundColor: p.card, borderColor: p.line }, style]}>{children}</View>;
+  return <View style={[s.card, { backgroundColor: p.card, borderColor: p.line, boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05)' }, style]}>{children}</View>;
 };
 
-export const SectionTitle = ({ children, right }: { children: ReactNode; right?: ReactNode }) => (
+export const SectionTitle = ({ children, right, kicker }: { children: ReactNode; right?: ReactNode; kicker?: string }) => (
   <View style={s.sectionRow}>
-    <Display size={22} style={{ flex: 1 }}>
-      {children}
-    </Display>
+    <View style={[s.accent, { backgroundColor: BRAND.orange }]} />
+    <View style={{ flex: 1 }}>
+      {kicker ? <Hud>{kicker}</Hud> : null}
+      <Display size={22}>{children}</Display>
+    </View>
     {right}
   </View>
 );
+
+// Icon on a gradient tile, used instead of emoji for empty states and list rows.
+export const GlyphTile = ({ icon, size = 44, colors, tint = '#fff' }: { icon: SFSymbol; size?: number; colors?: [string, string]; tint?: string }) => (
+  <LinearGradient
+    colors={colors ?? [BRAND.blue, BRAND.blueDeep]}
+    start={{ x: 0, y: 0 }}
+    end={{ x: 1, y: 1 }}
+    style={{ width: size, height: size, borderRadius: size * 0.3, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#ffffff22', borderCurve: 'continuous' }}>
+    <Icon name={icon} size={size * 0.48} color={tint} />
+  </LinearGradient>
+);
+
+// Small monospace "HUD" label, used for kickers and data captions.
+export const Hud = ({ children, color }: { children: ReactNode; color?: string }) => {
+  const p = usePalette();
+  return <Text style={{ fontFamily: FONT.mono, fontSize: 10.5, letterSpacing: 1.4, color: color ?? p.mute, textTransform: 'uppercase' }}>{children}</Text>;
+};
+
+// A number with a caption, for stat rows.
+export const StatTile = ({ value, label, accent, style }: { value: string; label: string; accent?: string; style?: StyleProp<ViewStyle> }) => {
+  const p = usePalette();
+  return (
+    <View style={[s.stat, { backgroundColor: p.card, borderColor: p.line }, style]}>
+      <Text style={{ color: accent ?? p.ink, fontFamily: FONT.display, fontSize: 28, lineHeight: 30, fontVariant: ['tabular-nums'] }}>{value}</Text>
+      <Hud>{label}</Hud>
+    </View>
+  );
+};
 
 export const Note = ({ children }: { children: ReactNode }) => {
   const p = usePalette();
@@ -173,7 +205,9 @@ export const s = StyleSheet.create({
   chip: { minHeight: 40, paddingHorizontal: 15, borderRadius: 999, borderWidth: 1, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 },
   pill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, alignSelf: 'flex-start' },
   card: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 14, borderCurve: 'continuous' },
-  sectionRow: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, marginTop: 24, marginBottom: 10 },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginTop: 26, marginBottom: 10 },
+  accent: { width: 4, alignSelf: 'stretch', borderRadius: 2, minHeight: 22 },
+  stat: { flex: 1, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 12, paddingHorizontal: 12, gap: 2, borderCurve: 'continuous' },
   button: { minHeight: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, borderCurve: 'continuous' },
   seg: { flexDirection: 'row', borderRadius: 14, padding: 3, marginHorizontal: 16, marginTop: 8 },
   segItem: { flex: 1, minHeight: 40, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
