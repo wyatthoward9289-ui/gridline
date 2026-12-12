@@ -51,6 +51,7 @@ const Root = () => {
       <Stack.Screen name="create" options={{ title: 'Graphic Maker' }} />
       <Stack.Screen name="seven" options={{ title: '7on7' }} />
       <Stack.Screen name="awards" options={{ title: 'Awards' }} />
+      <Stack.Screen name="nil" options={{ title: 'NIL' }} />
     </Stack>
   );
 };

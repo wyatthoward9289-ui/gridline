@@ -41,7 +41,7 @@ export const Press = ({ style, onPress, children, haptic = true, scaleTo = 0.97,
 const WEB_GLYPH: Record<string, string> = {
   'chevron.right': '›', 'chevron.left': '‹', 'star.fill': '★', star: '☆', 'xmark': '×', plus: '+', checkmark: '✓', 'magnifyingglass': '⌕',
   'square.and.arrow.up': '↑', sparkles: '✦', house: '⌂', 'house.fill': '⌂', 'bolt.fill': 'ϟ', rosette: '✪', 'paintbrush.fill': '✎', photo: '▣', 'crown.fill': '♛', 'trophy': '♛', 'bell': '◦', 'map': '⌖', 'map.fill': '⌖', 'calendar.badge.plus': '▦', 'checkmark.seal.fill': '✓', 'arrow.up.right.square': '↗', 'play.fill': '▶', 'bookmark.fill': '■', bookmark: '□', 'bell.fill': '•', 'calendar': '▦', 'mappin.and.ellipse': '⌖',
-  'arrow.up': '▲', 'arrow.down': '▼', 'trophy.fill': '♛', 'sportscourt.fill': '▭', 'person.fill': '●', 'flame.fill': '▲', 'arrow.up.right': '↗',
+  'arrow.up': '▲', 'arrow.down': '▼', 'trophy.fill': '♛', 'sportscourt.fill': '▭', 'person.fill': '●', 'flame.fill': '▲', 'arrow.up.right': '↗', 'dollarsign.circle.fill': '$', 'figure.run': '➚', 'camera.fill': '◉', signature: '✍', 'tshirt.fill': '▽', 'megaphone.fill': '◁', 'person.2.fill': '⚇',
   'line.3.horizontal.decrease': '≡', 'ellipsis': '…', 'heart.fill': '♥', 'list.number': '#', 'gamecontroller.fill': '◆', 'graduationcap.fill': '▲', 'building.columns.fill': '▥',
 };
 export const Icon = ({ name, size = 18, color = C.text, weight = 'semibold' }: { name: SymbolViewProps['name'] & string; size?: number; color?: string; weight?: SymbolViewProps['weight'] }) =>

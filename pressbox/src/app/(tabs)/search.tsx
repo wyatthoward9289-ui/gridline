@@ -88,7 +88,8 @@ export default function Search() {
         <ScrollView contentContainerStyle={{ paddingBottom: 140 }} keyboardShouldPersistTaps="handled">
           <View style={st.quick}>
             {([
-              ['Texas playoffs', 'trophy.fill', '/playoffs'],
+              ['UIL playoffs', 'trophy.fill', '/playoffs'],
+              ['NIL rules', 'dollarsign.circle.fill', '/nil'],
               ['Head to head', 'arrow.up.right', '/compare'],
               ['Recruiting calendar', 'calendar', '/calendar'],
               ['Heisman Watch', 'trophy', '/heisman'],

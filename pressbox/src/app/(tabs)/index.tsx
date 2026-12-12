@@ -133,6 +133,21 @@ export default function Today() {
         </Press>
       </View>
 
+      <View style={st.bento}>
+        <Press onPress={() => router.push('/playoffs')} scaleTo={0.97} style={[st.tile, { flex: 1 }]}>
+          <View style={[st.modIcon, { borderColor: alpha(C.gold, 0.45) }]}><Text style={[st.sevenBig, { color: C.gold }]}>UIL</Text></View>
+          <Kicker color={C.gold} style={{ marginTop: 14 }}>Texas</Kicker>
+          <Text style={st.modTitle}>UIL playoffs</Text>
+          <Text style={st.modSub} numberOfLines={2}>Every bracket, 6A to six-man, plus 2025 champs</Text>
+        </Press>
+        <Press onPress={() => router.push('/nil')} scaleTo={0.97} style={[st.tile, { flex: 1 }]}>
+          <View style={[st.modIcon, { borderColor: alpha('#3DF5A6', 0.45) }]}><Icon name="dollarsign.circle.fill" size={18} color="#3DF5A6" /></View>
+          <Kicker color="#3DF5A6" style={{ marginTop: 14 }}>Get paid</Kicker>
+          <Text style={st.modTitle}>NIL rules</Text>
+          <Text style={st.modSub} numberOfLines={2}>Every state, plus how to stay eligible</Text>
+        </Press>
+      </View>
+
       {liveOrUpcoming.length ? (
         <>
           <SectionTitle title="Semifinal Saturday" action="All games" onAction={() => router.push('/playoffs')} />
