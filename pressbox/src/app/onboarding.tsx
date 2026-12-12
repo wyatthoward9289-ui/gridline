@@ -38,18 +38,24 @@ export default function Onboarding() {
   const [alerts, setAlerts] = useState(store.alerts ?? true);
   const schools = useMemo(() => SCHOOLS.filter((s) => s.state === st8).sort((a, b) => (a.ranks.find((r) => r.scope !== 'National')?.rank ?? 99) - (b.ranks.find((r) => r.scope !== 'National')?.rank ?? 99)), [st8]);
 
-  const finish = async () => {
+  const finish = () => {
     thud();
-    if (alerts) Notifications.requestPermissionsAsync().catch(() => {});
+    const changed = accent.toLowerCase() !== C.gold.toLowerCase();
     store.set({ onboarded: true, welcome2: true, homeState: st8, following: picked, role, gradYear: year, position: pos, hidden, alerts });
-    const changed = accent !== C.gold;
-    if (changed) {
-      saveAccent(accent);
-      setTimeout(restartApp, 250);
-      return;
+    if (changed) saveAccent(accent);
+    // Always leave the welcome flow first, so a failed restart can never trap you here.
+    try {
+      if (router.canGoBack()) router.back();
+      else router.replace('/');
+    } catch {
+      router.replace('/');
     }
-    if (router.canGoBack()) router.back();
-    else router.replace('/');
+    if (alerts) {
+      try {
+        Notifications.requestPermissionsAsync().catch(() => {});
+      } catch {}
+    }
+    if (changed) setTimeout(restartApp, 600);
   };
   const next = () => (step === STEPS.length ? finish() : setStep(step + 1));
 
@@ -213,7 +219,7 @@ export default function Onboarding() {
                 );
               })}
             </View>
-            {accent !== C.gold ? <Text style={st.note}>Pressbox restarts once at the end to apply the new color everywhere.</Text> : null}
+            {accent !== C.gold ? <Text style={st.note}>Pressbox reloads once at the end to apply the new color. If it doesn't, close and reopen the app.</Text> : null}
           </ScrollView>
           <Footer label="Continue" />
         </Animated.View>

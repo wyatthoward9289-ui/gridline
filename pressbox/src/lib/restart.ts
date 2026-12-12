@@ -1,5 +1,5 @@
 import * as Updates from 'expo-updates';
-import { DevSettings, Platform } from 'react-native';
+import { Platform } from 'react-native';
 
 // Restart so the new accent color is applied everywhere.
 export const restartApp = () => {
@@ -7,5 +7,7 @@ export const restartApp = () => {
     window.location.reload();
     return;
   }
-  Updates.reloadAsync().catch(() => DevSettings.reload());
+  try {
+    Updates.reloadAsync().catch(() => {});
+  } catch {}
 };
