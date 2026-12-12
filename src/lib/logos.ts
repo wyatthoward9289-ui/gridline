@@ -107,6 +107,7 @@ const HS_LOGO: Record<string, string> = {
 
 // Texas schools: logos from the Texas HS Logo Project (txhslogoproject.com), picked by Wyatt, Dec 2026. Used before Wikipedia.
 const TX_LOGO: Record<string, string> = {
+  "c-e-king-tx": "https://www.txhslogoproject.com/wp-content/uploads/2018/12/Sheldon-King-Panthers-large-300x200.png",
   "al": "https://www.txhslogoproject.com/wp-content/uploads/Allen-Eagles2-large-300x200.png",
   "aledo-tx": "https://www.txhslogoproject.com/wp-content/uploads/2019/03/Aledo-Bearcats-large-300x200.png",
   "almeta-crawford-tx": "https://www.txhslogoproject.com/wp-content/uploads/Fort-Bend-Crawford-Chargers-large-300x200.png",
