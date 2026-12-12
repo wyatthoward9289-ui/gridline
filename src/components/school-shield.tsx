@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { ClipPath, Defs, G, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
+import { glyphFor, MascotGlyph } from '@/components/mascot-glyph';
 import type { School } from '@/data';
 
 // Three crest shapes, so a list of schools doesn't look like one stamp repeated.
@@ -43,12 +44,13 @@ export const SchoolShield = ({ school, size = 44, animate = true }: { school: Sc
   const [c1, c2raw] = school.colors;
   // Trim must stand out from the main color; fall back to white or near-black.
   const c2 = contrast(c1, c2raw) >= 1.6 ? c2raw : lum(c1) > 0.4 ? '#111111' : '#ffffff';
-  const ink = contrast(c1, '#ffffff') >= 2.4 ? '#ffffff' : '#111111';
-  const outline = contrast(ink, c2) >= 1.6 ? c2 : ink === '#ffffff' ? '#111111' : '#ffffff';
   const shape = SHAPES[hash(school.id) % SHAPES.length];
   const letters = monogram(school.name);
-  const fs = letters.length === 1 ? 30 : letters.length === 2 ? 23 : 17;
+  const glyph = glyphFor(school.mascot);
+  const keyline = lum(c2) > 0.5 ? '#0b0d14' : '#ffffff';
+  const ribbonInk = contrast(c2, c1) >= 2.4 ? c1 : lum(c2) > 0.4 ? '#111111' : '#ffffff';
   const detail = size >= 30;
+  const ribbon = size >= 56;
   const id = `cr-${school.id}`;
 
   useEffect(() => {
@@ -81,20 +83,24 @@ export const SchoolShield = ({ school, size = 44, animate = true }: { school: Sc
           {detail ? (
             <>
               {/* Varsity chevron band */}
-              <Path d="M0 40 32 26l32 14v6L32 32 0 46Z" fill={c2} opacity={0.9} />
-              <Path d="M0 49 32 35l32 14v2.5L32 37.5 0 51.5Z" fill={c2} opacity={0.45} />
+              <Path d="M0 64 64 0v10L10 64Z" fill="#ffffff" opacity={0.06} />
             </>
           ) : null}
           {/* Gloss on the top half */}
           <Rect x="0" y="0" width="64" height="30" fill={`url(#${id}-gloss)`} />
         </G>
-        {/* Monogram with an outline in the trim color */}
-        <SvgText x="32" y={letters.length === 3 ? 33 : 34.5} fontSize={fs} fontWeight="900" fontStyle="italic" textAnchor="middle" fill="none" stroke={outline} strokeWidth={detail ? 3.2 : 2.2} strokeLinejoin="round">
-          {letters}
-        </SvgText>
-        <SvgText x="32" y={letters.length === 3 ? 33 : 34.5} fontSize={fs} fontWeight="900" fontStyle="italic" textAnchor="middle" fill={ink}>
-          {letters}
-        </SvgText>
+        {/* Mascot art, then the school's letters on a ribbon */}
+        <G transform={ribbon ? 'translate(32 27) scale(0.7) translate(-32 -31)' : 'translate(32 32) scale(0.9) translate(-32 -31)'}>
+          <MascotGlyph kind={glyph} fill={c2} line={keyline} />
+        </G>
+        {ribbon ? (
+          <>
+            <Path d="M11 42.5h42l-3 5 3 5H11l3-5Z" fill={c2} stroke="#0b0d14" strokeOpacity={0.5} strokeWidth={1} />
+            <SvgText x="32" y="50.6" fontSize={letters.length === 3 ? 7.6 : 8.4} fontWeight="900" letterSpacing={0.8} textAnchor="middle" fill={ribbonInk}>
+              {letters}
+            </SvgText>
+          </>
+        ) : null}
         {detail ? <Path d="M20 8.5h24" stroke="#ffffff" strokeOpacity={0.35} strokeWidth={1.2} strokeLinecap="round" /> : null}
       </Svg>
     </Animated.View>

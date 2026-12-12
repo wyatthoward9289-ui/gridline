@@ -11,7 +11,7 @@ const FALLBACK: Partial<Record<string, string>> = {
   'book.fill': '📘', 'brain.head.profile': '🧠', 'list.bullet.clipboard.fill': '📋', 'building.columns.fill': '🏫', 'iphone': '📱', 'sun.max.fill': '☀︎',
   'moon.fill': '☾', 'newspaper.fill': '📰', 'signature': '✍︎', 'dot.radiowaves.left.and.right': '◉', 'person.crop.circle.badge.questionmark': '?',
   'chart.bar.fill': '▤', 'bell.badge.fill': '🔔', 'arrow.up.arrow.down': '⇅', 'info.circle.fill': 'ⓘ', 'chevron.up': '▲', 'chevron.down': '▼',
-  'music.note': '♪', 'video.fill': '🎥', 'checkmark': '✓', 'flag.fill': '⚑', 'eye.slash': '🙈', 'link': '🔗',
+  'music.note': '♪', 'video.fill': '🎥', 'checkmark': '✓', 'flag.fill': '⚑', 'eye.slash': '🙈', 'link': '🔗', 'calendar': '📅', 'mappin.and.ellipse': '📍', 'line.3.horizontal': '☰', 'bolt.fill': '⚡', 'person.2.fill': '👥', 'house.fill': '⌂', 'list.number': '№',
 };
 
 type Props = { name: SFSymbol; size?: number; color?: ColorValue };

@@ -3,13 +3,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import type { SFSymbol } from 'expo-symbols';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GridlineMark } from '@/components/gridline-mark';
 import { Icon } from '@/components/icon';
+import { SideMenu } from '@/components/side-menu';
 import { COLLEGES } from '@/data';
 import { useStore } from '@/lib/store';
 import { BRAND, FONT, initials, usePalette } from '@/lib/theme';
@@ -184,9 +185,14 @@ export const TabHeader = ({ title, dark }: { title: string; dark?: boolean }) =>
   const { profile } = useStore();
   const router = useRouter();
   const ink = dark ? '#fff' : p.ink;
+  const [menu, setMenu] = useState(false);
   return (
     <View style={[s.header, { paddingTop: insets.top + 6 }]}>
-      <GridlineMark size={30} />
+      <Pressable onPress={() => setMenu(true)} accessibilityLabel="Open menu" hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Icon name="line.3.horizontal" size={20} color={ink} />
+        <GridlineMark size={30} />
+      </Pressable>
+      <SideMenu open={menu} onClose={() => setMenu(false)} />
       <Display size={26} color={ink} style={{ flex: 1 }}>
         {title}
       </Display>
