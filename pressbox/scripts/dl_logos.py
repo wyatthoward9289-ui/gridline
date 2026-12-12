@@ -7,11 +7,17 @@ lm = open('/home/user/gridline/pressbox/src/data/logo-map.ts').read()
 hs_part, col_part = lm.split('const COLLEGE: ')[0], lm.split('const COLLEGE: ')[1]
 jobs = [('hs', k, u) for k, u in re.findall(r'^  "([^"]+)": \{ uri: "([^"]+)" \}', hs_part, re.M)]
 jobs += [('college', k, u) for k, u in re.findall(r'^  "([^"]+)": \{ uri: "([^"]+)" \}', col_part.split('const COLLEGE_COLOR')[0], re.M)]
+jobs.sort(key=lambda j: j[0] != 'college')
+def thumb(u):
+    m = re.match(r'https://upload\.wikimedia\.org/wikipedia/(commons|en)/([0-9a-f])/([0-9a-f]{2})/([^/?]+)$', u)
+    if not m or u.lower().endswith('.svg'): return u
+    return f'https://upload.wikimedia.org/wikipedia/{m[1]}/thumb/{m[2]}/{m[3]}/{m[4]}/330px-{m[4]}'
 print('jobs', len(jobs), flush=True)
 def slug(s): return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 done = json.load(open(OUT + '/done.json')) if os.path.exists(OUT + '/done.json') else {}
 for kind, key, url in jobs:
     url = url.replace('://thumb.wikimedia.org/', '://upload.wikimedia.org/').split('?utm_')[0]
+    if '/thumb/' not in url and not url.lower().endswith('.svg'): url = thumb(url)
     k = f'{kind}:{key}'
     if k in done: continue
     for i in range(8):

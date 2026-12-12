@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Display, Hairline, Kicker, Press, SchoolLogo } from '@/components/ui';
-import { highlightsFor, listName, nationalRank, recordOf, recruitsFor, school, SCHOOLS, stateRank, starsFor, type School } from '@/data';
+import { listName, nationalRank, recordOf, recruitsFor, school, SCHOOLS, stateRank, starsFor, type School } from '@/data';
 import { C, F, ink } from '@/lib/theme';
 
 const Picker = ({ value, onPick, side }: { value?: School; onPick: (s: School) => void; side: string }) => {
@@ -35,7 +35,7 @@ export default function Compare() {
       const w = recordOf(s)?.split('-').map(Number);
       return {
         nat: nat ? nat.rank : 999, state: sr ? sr.rank : 999, wins: w ? w[0] : -1, rec: rec.length, five4: rec.filter((r) => starsFor(r.grade) >= 4).length,
-        alumni: s.collegeAlumni.length, madden: Math.max(0, ...s.gameAlumni.map((g) => g.ovr)), vids: highlightsFor(s.id).length,
+        alumni: s.collegeAlumni.length, madden: Math.max(0, ...s.gameAlumni.map((g) => g.ovr)),
         natL: nat ? `#${nat.rank} ${listName(nat.key)}` : '—', stateL: sr ? `#${sr.rank} ${listName(sr.key)}` : '—', recL: recordOf(s) ?? '—',
       };
     };

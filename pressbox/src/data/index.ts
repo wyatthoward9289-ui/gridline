@@ -34,7 +34,6 @@ type DBType = {
   schools: School[];
   recruits: Recruit[];
   recruitsSource: { label: string; date: string; url: string };
-  highlights: Highlight[];
   brackets: Bracket[];
   sixMan: { label: string; game: Game }[];
   playoffSources: { label: string; url: string }[];
@@ -92,7 +91,6 @@ export const nationalRank = (s: School) => s.ranks.find((r) => r.key === 'H300')
 export const recordOf = (s: School) => s.ranks.find((r) => r.record)?.record;
 
 export const recruitsFor = (schoolId: string) => RECRUITS.filter((r) => r.school === schoolId).sort((a, b) => a.rank - b.rank);
-export const highlightsFor = (schoolId: string) => db.highlights.filter((h) => h.schools.includes(schoolId));
 export const commitsTo = (college: string) => RECRUITS.filter((r) => r.college === college).sort((a, b) => a.rank - b.rank);
 export const alumniAt = (college: string) =>
   SCHOOLS.flatMap((s) => s.collegeAlumni.filter((a) => a.college.split(',').map((x) => x.trim()).includes(college)).map((a) => ({ ...a, school: s })));
@@ -104,8 +102,6 @@ export const POS_GROUPS: [string, string[]][] = [
   ['DL', ['DT', 'DE']], ['LB', ['LB', 'OLB', 'ILB']], ['DB', ['CB', 'S']], ['ATH', ['ATH']], ['K/P', ['K', 'P', 'LS']],
 ];
 
-export const ytThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-export const ytWatch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 
 export const allGames = () => db.brackets.flatMap((b) => b.rounds.flatMap((r) => r.games.map((g) => ({ game: g, bracket: b, round: r.name }))));
 export const sameTeam = (bracketName: string, s: School) => {

@@ -115,9 +115,9 @@ export const SectionTitle = ({ title, action, onAction, style }: { title: string
   <View style={[{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: 20, marginTop: 30, marginBottom: 12 }, style]}>
     <Display size={26}>{title}</Display>
     {action ? (
-      <Press onPress={onAction} hitSlop={10} style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-        <Text style={{ color: C.gold, fontWeight: '700', fontSize: 14 }}>{action}</Text>
-        <Icon name="chevron.right" size={12} color={C.gold} />
+      <Press onPress={onAction} hitSlop={10} style={{ flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: 'rgba(255,197,61,0.12)', paddingHorizontal: 10, height: 26, borderRadius: 13 }}>
+        <Text style={{ color: C.gold, fontWeight: '800', fontSize: 12.5 }}>{action}</Text>
+        <Icon name="chevron.right" size={10} color={C.gold} />
       </Press>
     ) : null}
   </View>

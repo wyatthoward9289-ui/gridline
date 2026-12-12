@@ -7,10 +7,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Wordmark, YardLines } from '@/components/brand';
 import { GameCard } from '@/components/game-card';
+import { Shine } from '@/components/shine';
+import { StoryRow } from '@/components/story-row';
+import { Ticker } from '@/components/ticker';
+import { FINALISTS, HEISMAN } from '@/data/heisman';
 import { openCollege, openRecruit, openSchool, RankRow } from '@/components/rows';
 import { CollegeLogo, Display, Icon, Kicker, Press, SchoolLogo, SectionTitle, Stars } from '@/components/ui';
-import { allGames, daysUntil, db, listName, posLabel, rankingList, RECRUITS, school, starsFor, STATE_NAME, todayIso, ytThumb } from '@/data';
+import { allGames, daysUntil, db, listName, posLabel, rankingList, RECRUITS, school, starsFor, STATE_NAME, todayIso } from '@/data';
+import { ago, useHeadlines } from '@/lib/news';
 import { useStore } from '@/lib/store';
+import * as WebBrowser from 'expo-web-browser';
 import { C, F, alpha, ink, paint } from '@/lib/theme';
 
 const FINALS_START = '2026-12-16';
@@ -24,6 +30,7 @@ export default function Today() {
   }, [onboarded]);
 
   const games = useMemo(() => allGames(), []);
+  const news = useHeadlines(6);
   const finals = games.filter((g) => g.round === 'State final');
   const semis = games.filter((g) => g.round === 'State semifinals');
   const liveOrUpcoming = semis.filter((g) => g.game.status !== 'final');
@@ -38,6 +45,17 @@ export default function Today() {
   const period = db.periods.find((p) => today >= p.start && today <= p.end);
   const dateLabel = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase();
   const cardW = Math.min(300, width - 60);
+  const heismanWinner = FINALISTS.find((f) => f.id === HEISMAN.winner);
+  const heismanSoon = new Date(HEISMAN.ceremony).getTime() > Date.now() - 6 * 3600000;
+  const ticker = [
+    ...(heismanWinner ? [{ tag: 'HEISMAN', text: `${heismanWinner.name.toUpperCase()} WINS`, strong: true }] : heismanSoon ? [{ tag: 'HEISMAN', text: 'TONIGHT 6 PM CT · ABC', strong: true }] : []),
+    ...recentFinals.map(({ game: g, bracket }) => {
+      const aWon = (g.sa ?? 0) > (g.sb ?? 0);
+      const [w, l, ws, ls] = aWon ? [g.a.name, g.b.name, g.sa, g.sb] : [g.b.name, g.a.name, g.sb, g.sa];
+      return { tag: bracket.label.replace(' Division ', '-').replace('Division ', 'D').replace(' I', ' I').toUpperCase(), text: `${w.toUpperCase()} ${ws}  ${l.toUpperCase()} ${ls}` };
+    }),
+    ...liveOrUpcoming.map(({ game: g }) => ({ tag: 'TODAY', text: `${g.a.name.toUpperCase()} vs ${g.b.name.toUpperCase()}${g.when ? ` · ${g.when.toUpperCase()}` : ''}` })),
+  ];
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
@@ -45,11 +63,15 @@ export default function Today() {
         <Wordmark size={30} />
         <Text style={st.date}>{dateLabel}</Text>
       </View>
+      <Ticker items={ticker} />
+      <StoryRow />
+      <View style={{ height: 16 }} />
 
       {/* Hero: championship week */}
       <Press onPress={() => router.push('/playoffs')} scaleTo={0.985} style={st.hero}>
         <LinearGradient colors={['#0d2a5c', '#0a1630', '#07080A']} start={{ x: 0, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
         <YardLines width={width} height={230} color="rgba(255,255,255,0.06)" every={26} />
+        <Shine width={width} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <View style={{ flex: 1 }}>
             <Kicker color={C.gold}>Texas UIL · Championship week</Kicker>
@@ -66,6 +88,19 @@ export default function Today() {
           <Icon name="chevron.right" size={12} color="#000" />
         </View>
       </Press>
+
+      {heismanSoon || heismanWinner ? (
+        <Press onPress={() => router.push('/heisman')} scaleTo={0.985} style={st.heisman}>
+          <LinearGradient colors={['#4a3510', '#1a140a']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+          <Shine width={width} delay={1800} strength={0.12} />
+          <View style={{ flex: 1 }}>
+            <Kicker color="#E2B45C">{heismanWinner ? 'Heisman Trophy · 2026' : 'Heisman Watch · tonight'}</Kicker>
+            <Display size={26} style={{ marginTop: 4 }}>{heismanWinner ? `${heismanWinner.name} wins` : '4 finalists. Pick yours.'}</Display>
+            <Text style={st.heisSub} numberOfLines={1}>{FINALISTS.map((f) => f.name.split(' ').slice(-1)[0]).join(' · ')}</Text>
+          </View>
+          <Icon name="trophy.fill" size={34} color="#E2B45C" />
+        </Press>
+      ) : null}
 
       {liveOrUpcoming.length ? (
         <>
@@ -85,6 +120,20 @@ export default function Today() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}>
         {recentFinals.map(({ game, bracket }) => <GameCard key={game.id} g={game} label={`${bracket.label.replace('Division ', 'Div. ')} semi`} width={240} />)}
       </ScrollView>
+
+      {news.length ? (
+        <>
+          <SectionTitle title="Headlines" />
+          <View style={st.panel}>
+            {news.map((n, i) => (
+              <Press key={n.url} onPress={() => WebBrowser.openBrowserAsync(n.url)} scaleTo={0.99} style={[st.news, i > 0 && st.newsLine]}>
+                <Text style={st.newsTitle} numberOfLines={2}>{n.title}</Text>
+                <Text style={st.newsMeta}>{n.outlet} · {ago(n.date)}</Text>
+              </Press>
+            ))}
+          </View>
+        </>
+      ) : null}
 
       {/* Your teams */}
       <SectionTitle title="Your teams" action={mine.length ? 'Edit' : 'Pick teams'} onAction={() => router.push('/(tabs)/search')} />
@@ -138,22 +187,6 @@ export default function Today() {
         })}
       </ScrollView>
 
-      <SectionTitle title="Watch" action="All highlights" onAction={() => router.push({ pathname: '/(tabs)/search', params: { tab: 'Watch' } })} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}>
-        {db.highlights.slice(0, 10).map((h) => (
-          <Press key={h.yt} onPress={() => router.push({ pathname: '/watch/[id]', params: { id: h.yt } })} style={{ width: 250 }}>
-            <View style={st.thumb}>
-              <Image source={{ uri: ytThumb(h.yt) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
-              <LinearGradient colors={['transparent', 'rgba(0,0,0,0.75)']} style={StyleSheet.absoluteFill} />
-              <View style={st.play}><Icon name="play.fill" size={14} color="#000" /></View>
-              <Text style={st.len}>{h.len}</Text>
-            </View>
-            <Text style={st.vidTitle} numberOfLines={2}>{h.title}</Text>
-            <Text style={st.vidMeta}>{h.channel}</Text>
-          </Press>
-        ))}
-      </ScrollView>
-
       <SectionTitle title="Rivalries" />
       <View style={{ paddingHorizontal: 20, gap: 10 }}>
         {db.rivalries.map((r) => (
@@ -189,6 +222,12 @@ const st = StyleSheet.create({
   heroSub: { color: C.sub, fontSize: 14, marginTop: 10, fontWeight: '600' },
   bigNum: { color: C.gold, fontFamily: F.display, fontSize: 76, lineHeight: 76 },
   heroBtn: { marginTop: 18, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.gold, paddingHorizontal: 14, height: 38, borderRadius: 19 },
+  heisman: { marginHorizontal: 16, marginTop: 12, borderRadius: 20, padding: 16, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(226,180,92,0.4)' },
+  heisSub: { color: C.sub, fontSize: 13, marginTop: 4, fontWeight: '600' },
+  news: { paddingHorizontal: 16, paddingVertical: 13 },
+  newsLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
+  newsTitle: { color: C.text, fontSize: 15, fontWeight: '700', lineHeight: 20 },
+  newsMeta: { color: C.sub, fontSize: 12, marginTop: 4, fontWeight: '600' },
   panel: { marginHorizontal: 16, backgroundColor: C.surface, borderRadius: 20, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: C.lineSoft },
   teamTile: { width: 128, height: 140, borderRadius: 18, padding: 12, backgroundColor: C.surface, overflow: 'hidden', borderWidth: 1, justifyContent: 'flex-end' },
   teamName: { color: C.text, fontSize: 15, fontWeight: '800', marginTop: 10 },
@@ -201,11 +240,6 @@ const st = StyleSheet.create({
   signPos: { color: C.text, fontSize: 11, fontWeight: '800', backgroundColor: C.raised, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 5, overflow: 'hidden' },
   signHs: { color: C.sub, fontSize: 12, marginTop: 8 },
   signTo: { color: C.text, fontSize: 12, marginTop: 2, fontWeight: '600' },
-  thumb: { width: 250, height: 141, borderRadius: 16, overflow: 'hidden', backgroundColor: C.raised, justifyContent: 'flex-end', padding: 10 },
-  play: { position: 'absolute', left: 10, bottom: 10, width: 32, height: 32, borderRadius: 16, backgroundColor: C.gold, alignItems: 'center', justifyContent: 'center' },
-  len: { position: 'absolute', right: 10, bottom: 12, color: '#fff', fontSize: 12, fontWeight: '800' },
-  vidTitle: { color: C.text, fontSize: 14, fontWeight: '700', marginTop: 8, lineHeight: 18 },
-  vidMeta: { color: C.sub, fontSize: 12, marginTop: 3 },
   rival: { borderRadius: 18, padding: 16, overflow: 'hidden', backgroundColor: C.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: C.lineSoft },
   rivalSub: { color: C.sub, fontSize: 13, marginTop: 4 },
   foot: { color: C.faint, fontSize: 11.5, lineHeight: 16, paddingHorizontal: 24, marginTop: 34, textAlign: 'center' },

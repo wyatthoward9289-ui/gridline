@@ -12,6 +12,8 @@ type State = {
   board: BoardItem[];
   picks: Record<string, 'a' | 'b'>;
   favoriteCollege?: string;
+  heismanPick?: string;
+  reminders?: string[];
 };
 const DEFAULT: State = { onboarded: false, homeState: 'TX', following: [], board: [], picks: {} };
 const KEY = 'pressbox.v1';

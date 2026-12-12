@@ -147,7 +147,7 @@ ri = d['RI']
 db = {
     'updated': 'Dec 12, 2026',
     'sources': d['RANK_SOURCES'], 'schools': schools, 'recruits': recruits, 'recruitsSource': d['RECRUITS_SOURCE'],
-    'highlights': d['HIGHLIGHTS'], 'brackets': brackets, 'sixMan': d['SIX_MAN_FINALS'], 'playoffSources': d['PLAYOFF_SOURCES'],
+    'brackets': brackets, 'sixMan': d['SIX_MAN_FINALS'], 'playoffSources': d['PLAYOFF_SOURCES'],
     'finalsInfo': d['FINALS_INFO'], 'rivalries': d['RIVALRIES'], 'venues': d['VENUES'], 'periods': ri['NCAA_PERIODS'], 'periodInfo': ri['PERIOD_INFO'],
     'keyDates': ri['KEY_DATES'], 'camps': ri['CAMPS'], 'allStar': ri['ALL_STAR'],
     'classRankings': [{'rank': i + 1, 'school': c} for i, c in enumerate(ri['CLASS_RANKINGS'])], 'classSource': ri['CLASS_RANKINGS_SOURCE'],

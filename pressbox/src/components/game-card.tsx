@@ -1,9 +1,10 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { memo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { openSchool } from '@/components/rows';
-import { LiveDot, Monogram, Press, SchoolLogo } from '@/components/ui';
+import { Icon, LiveDot, Monogram, Press, SchoolLogo } from '@/components/ui';
+import { addToCalendar, cancelRemind, directions, kickoff, remind } from '@/lib/game-actions';
 import { schoolForTeam, type Game, type Team } from '@/data';
 import { useStore } from '@/lib/store';
 import { C, F, alpha, paint } from '@/lib/theme';
@@ -36,7 +37,7 @@ const TeamLine = ({ t, score, won, done, pick, onPick }: { t: Team; score?: numb
 
 // A score bug: two teams, scores, and where/when. Tap a team to open it.
 export const GameCard = memo(({ g, label, width, pickable }: { g: Game; label?: string; width?: number; pickable?: boolean }) => {
-  const { picks, pick } = useStore();
+  const { picks, pick, reminders = [], set } = useStore();
   const done = g.status === 'final';
   const aWon = done && (g.sa ?? 0) > (g.sb ?? 0);
   const bWon = done && (g.sb ?? 0) > (g.sa ?? 0);
@@ -72,7 +73,28 @@ export const GameCard = memo(({ g, label, width, pickable }: { g: Game; label?: 
           })}
         </View>
       ) : null}
-      {(sa || sb) && !canPick ? null : null}
+      {!done && kickoff(g.when) && Platform.OS !== 'web' ? (
+        <View style={st.actions}>
+          <Press
+            onPress={async () => {
+              if (reminders.includes(g.id)) { await cancelRemind(g); set({ reminders: reminders.filter((x) => x !== g.id) }); return; }
+              if (await remind(g)) set({ reminders: [...reminders, g.id] });
+            }}
+            style={[st.act, reminders.includes(g.id) && { borderColor: C.gold }]}
+          >
+            <Icon name={reminders.includes(g.id) ? 'bell.fill' : 'bell'} size={13} color={reminders.includes(g.id) ? C.gold : C.sub} />
+            <Text style={[st.actText, reminders.includes(g.id) && { color: C.gold }]}>{reminders.includes(g.id) ? 'Reminder on' : 'Remind me'}</Text>
+          </Press>
+          <Press onPress={() => addToCalendar(g, label).catch(() => {})} style={st.act}>
+            <Icon name="calendar.badge.plus" size={13} color={C.sub} />
+          </Press>
+          {g.site ? (
+            <Press onPress={() => directions(g.site)} style={st.act}>
+              <Icon name="map" size={13} color={C.sub} />
+            </Press>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 });
@@ -91,5 +113,8 @@ const st = StyleSheet.create({
   pickDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.gold },
   pickRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
   pickBtn: { flex: 1, height: 32, borderRadius: 10, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  actions: { flexDirection: 'row', gap: 8, marginTop: 8 },
+  act: { height: 30, minWidth: 36, paddingHorizontal: 10, borderRadius: 15, borderWidth: 1, borderColor: C.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  actText: { color: C.sub, fontSize: 12, fontWeight: '800' },
   pickText: { color: C.text, fontSize: 12.5, fontWeight: '800' },
 });

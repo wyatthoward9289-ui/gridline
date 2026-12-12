@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { openCollege, RankRow, RecruitRow } from '@/components/rows';
 import { CollegeLogo, Display, Hairline, Icon, Kicker, Press, SchoolLogo } from '@/components/ui';
-import { db, RECRUITS, SCHOOLS, STATE_NAME, ytThumb } from '@/data';
+import { db, RECRUITS, SCHOOLS, STATE_NAME } from '@/data';
 import { C, F } from '@/lib/theme';
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, '');
@@ -91,6 +91,9 @@ export default function Search() {
               ['Texas playoffs', 'trophy.fill', '/playoffs'],
               ['Head to head', 'arrow.up.right', '/compare'],
               ['Recruiting calendar', 'calendar', '/calendar'],
+              ['Heisman Watch', 'trophy', '/heisman'],
+              ['Stadiums', 'building.columns.fill', '/stadiums'],
+              ['Bracket picks', 'checkmark.seal.fill', '/playoffs'],
             ] as [string, string, string][]).map(([l, i, href]) => (
               <Press key={l} onPress={() => router.push(href as never)} style={st.quickBtn}>
                 <Icon name={i as never} size={18} color={C.gold} />
@@ -118,23 +121,6 @@ export default function Search() {
             })}
           </View>
 
-          <Kicker style={[st.h, params.tab === 'Watch' && { color: C.gold }]}>Watch · {db.highlights.length} game highlights</Kicker>
-          <View style={{ paddingHorizontal: 16, gap: 12 }}>
-            {db.highlights.slice(0, more ? 200 : 12).map((h) => (
-              <Press key={h.yt} onPress={() => router.push({ pathname: '/watch/[id]', params: { id: h.yt } })} style={st.vid}>
-                <Image source={{ uri: ytThumb(h.yt) }} style={st.vidThumb} contentFit="cover" />
-                <View style={{ flex: 1 }}>
-                  <Text style={st.vidTitle} numberOfLines={3}>{h.title}</Text>
-                  <Text style={st.vidMeta}>{h.channel} · {h.len}</Text>
-                </View>
-              </Press>
-            ))}
-            {!more ? (
-              <Press onPress={() => setMore(true)} style={st.more}>
-                <Text style={st.moreText}>Show all {db.highlights.length} highlights</Text>
-              </Press>
-            ) : null}
-          </View>
         </ScrollView>
       )}
     </View>
@@ -148,8 +134,8 @@ const st = StyleSheet.create({
   input: { flex: 1, color: C.text, fontSize: 16.5, height: 46, outlineStyle: 'none' } as never,
   h: { paddingHorizontal: 20, marginTop: 24, marginBottom: 10 },
   cRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 10 },
-  quick: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, marginTop: 4 },
-  quickBtn: { flex: 1, backgroundColor: C.surface, borderRadius: 16, padding: 14, gap: 10, minHeight: 92, justifyContent: 'space-between' },
+  quick: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16, marginTop: 4 },
+  quickBtn: { width: '31.4%', backgroundColor: C.surface, borderRadius: 16, padding: 14, gap: 10, minHeight: 92, justifyContent: 'space-between' },
   quickText: { color: C.text, fontWeight: '800', fontSize: 14 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16 },
   stateTile: { width: '31%', flexGrow: 1, backgroundColor: C.surface, borderRadius: 16, padding: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: C.lineSoft },

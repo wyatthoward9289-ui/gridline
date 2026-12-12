@@ -14,11 +14,11 @@ import { GameCard } from '@/components/game-card';
 import { GlassButton } from '@/components/glass';
 import { openCollege, RecruitRow } from '@/components/rows';
 import { CollegeLogo, Display, Hairline, Icon, Kicker, Press, SchoolLogo, thud } from '@/components/ui';
-import { db, highlightsFor, listName, playoffRun, recordOf, recruitsFor, school as getSchool, source, STATE_NAME, ytThumb, type School } from '@/data';
+import { db, listName, playoffRun, recordOf, recruitsFor, school as getSchool, source, STATE_NAME, type School } from '@/data';
 import { useStore } from '@/lib/store';
 import { C, F, alpha, ink, onColor, paint } from '@/lib/theme';
 
-const TABS = ['Overview', 'Recruits', 'Alumni', 'Watch', 'About'] as const;
+const TABS = ['Overview', 'Recruits', 'Alumni', 'About'] as const;
 type Tab = (typeof TABS)[number];
 
 export default function SchoolScreen() {
@@ -47,7 +47,6 @@ const SchoolPage = ({ s }: { s: School }) => {
   const base = paint(s.colors);
   const accent = ink(s.colors);
   const recruits = useMemo(() => recruitsFor(s.id), [s.id]);
-  const vids = useMemo(() => highlightsFor(s.id), [s.id]);
   const run = useMemo(() => playoffRun(s), [s]);
   const record = recordOf(s);
   const rival = db.rivalries.find((r) => r.a.id === s.id || r.b.id === s.id);
@@ -266,28 +265,6 @@ const SchoolPage = ({ s }: { s: School }) => {
               </>
             ) : null}
             {!s.collegeAlumni.length && !s.nfl?.length ? <Empty text="No college or pro alumni listed yet." /> : null}
-          </View>
-        ) : null}
-
-        {tab === 'Watch' ? (
-          <View>
-            <Head title="Highlights" sub={vids.length ? `${vids.length} game video${vids.length === 1 ? '' : 's'}` : undefined} />
-            {vids.length ? (
-              <View style={{ paddingHorizontal: 16, gap: 16 }}>
-                {vids.map((h) => (
-                  <Press key={h.yt} onPress={() => router.push({ pathname: '/watch/[id]', params: { id: h.yt } })}>
-                    <View style={[st.thumb, { width: width - 32, height: ((width - 32) * 9) / 16 }]}>
-                      <Image source={{ uri: ytThumb(h.yt) }} style={StyleSheet.absoluteFill} contentFit="cover" />
-                      <View style={st.play}><Icon name="play.fill" size={18} color="#000" /></View>
-                    </View>
-                    <Text style={[st.rowTitle, { marginTop: 8 }]} numberOfLines={2}>{h.title}</Text>
-                    <Text style={st.rowSub}>{h.channel} · {h.len}</Text>
-                  </Press>
-                ))}
-              </View>
-            ) : (
-              <Empty text="No game highlights for this school yet." />
-            )}
           </View>
         ) : null}
 
