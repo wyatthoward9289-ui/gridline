@@ -7,6 +7,7 @@ import { useEffect, useRef } from 'react';
 import { Appearance, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { CloudProvider } from '@/lib/cloud';
 import { LiveProvider } from '@/lib/live';
 import { StoreProvider, useStore } from '@/lib/store';
 import { applyAccent, BRAND, ThemeCtx, useScheme } from '@/lib/theme';
@@ -61,6 +62,9 @@ const RootStackInner = ({ ready, onboarded }: { ready: boolean; onboarded: boole
           <Stack.Screen name="school/[id]" options={{ headerTransparent: true, title: '', headerTintColor: '#fff' }} />
           <Stack.Screen name="player/[id]" options={{ headerTransparent: true, title: '', headerTintColor: '#fff' }} />
           <Stack.Screen name="game/[id]" options={{ title: 'Game' }} />
+          <Stack.Screen name="playoff/[id]" options={{ title: 'Playoff game' }} />
+          <Stack.Screen name="account" options={{ title: 'Account' }} />
+          <Stack.Screen name="coach" options={{ title: 'Coach tools' }} />
           <Stack.Screen name="news/[id]" options={{ title: 'News' }} />
           <Stack.Screen name="quiz/[kind]" options={{ title: 'Quiz' }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />
@@ -89,9 +93,11 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <StoreProvider>
-        <LiveProvider>
-          <RootStack />
-        </LiveProvider>
+        <CloudProvider>
+          <LiveProvider>
+            <RootStack />
+          </LiveProvider>
+        </CloudProvider>
       </StoreProvider>
     </GestureHandlerRootView>
   );

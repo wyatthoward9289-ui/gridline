@@ -1,21 +1,57 @@
-// Live feed: checks a small public JSON file for new scores every minute while the app is open,
-// and right away when the app comes back to the front. Falls back to the results bundled in the app.
+// Live scores: reads playoff results from Gridline's online database, listens for coach-verified
+// score changes as they happen, re-checks every minute while the app is open and right away when
+// the app comes back to the front. Falls back to the last download, then to results bundled in the app.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
 import type { Game } from '@/data/playoffs';
+import { supabase } from '@/lib/supabase';
 
-// Set once the public feed address exists. Empty means "use bundled results only".
-export const LIVE_URL = '';
+// Scores come from the online database. Set to false to use bundled results only.
+export const LIVE_URL = 'supabase';
 const POLL_MS = 60_000;
-const CACHE_KEY = 'gridline.live.v1';
+const CACHE_KEY = 'gridline.live.v2';
 
+export type Verified = { by: string; at: string };
 export type LiveFeed = {
-  updatedAt: string; // ISO time the results were last checked by Gridline
+  updatedAt: string; // ISO time the results last changed
   games: Record<string, Partial<Game>>;
+  verified?: Record<string, Verified>; // games whose score a verified coach reported
   headlines?: { t: string; url?: string }[];
 };
+
+type GameRow = {
+  id: string; team_a: string; team_b: string; rec_a: string | null; rec_b: string | null; school_a: string | null; school_b: string | null;
+  score_a: number | null; score_b: number | null; ot: boolean; status: Game['status']; game_when: string | null; site: string | null;
+  verified_by_name: string | null; verified_at: string | null; updated_at: string;
+};
+
+const team = (name: string, record: string | null, schoolId: string | null) => ({ name, ...(record ? { record } : null), ...(schoolId ? { schoolId } : null) });
+
+async function fetchFeed(): Promise<LiveFeed> {
+  const { data, error } = await supabase
+    .from('playoff_games')
+    .select('id, team_a, team_b, rec_a, rec_b, school_a, school_b, score_a, score_b, ot, status, game_when, site, verified_by_name, verified_at, updated_at');
+  if (error || !data?.length) throw error ?? new Error('no games');
+  const games: LiveFeed['games'] = {};
+  const verified: Record<string, Verified> = {};
+  let updatedAt = BUNDLED.updatedAt;
+  for (const r of data as GameRow[]) {
+    const g: Partial<Game> = { status: r.status, ot: r.ot };
+    // "Winner: ..." placeholders are worked out by the app from the semifinal results.
+    if (!r.team_a.startsWith('Winner')) g.a = team(r.team_a, r.rec_a, r.school_a);
+    if (!r.team_b.startsWith('Winner')) g.b = team(r.team_b, r.rec_b, r.school_b);
+    if (r.score_a !== null) g.sa = r.score_a;
+    if (r.score_b !== null) g.sb = r.score_b;
+    if (r.game_when) g.when = r.game_when;
+    if (r.site) g.site = r.site;
+    games[r.id] = g;
+    if (r.verified_at && r.verified_by_name) verified[r.id] = { by: r.verified_by_name, at: r.verified_at };
+    if (r.updated_at > updatedAt) updatedAt = r.updated_at;
+  }
+  return { updatedAt, games, verified };
+}
 
 // Results as of this app build.
 export const BUNDLED: LiveFeed = { updatedAt: '2026-12-12T05:30:00Z', games: {} };
@@ -51,9 +87,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     busy.current = true;
     setStatus((s) => (s === 'live' ? s : 'checking'));
     try {
-      const res = await fetch(`${LIVE_URL}?t=${Date.now()}`, { headers: { accept: 'application/json' } });
-      const json: unknown = await res.json();
-      if (!res.ok || !valid(json)) throw new Error('bad feed');
+      const json = await fetchFeed();
       setFeed((old) => (json.updatedAt >= old.updatedAt ? json : old));
       AsyncStorage.setItem(CACHE_KEY, JSON.stringify(json)).catch(() => {});
       setStatus('live');
@@ -78,8 +112,19 @@ export function LiveProvider({ children }: { children: ReactNode }) {
         timer = null;
       }
     });
+    // A coach's verified score shows up right away, without waiting for the next check.
+    let soon: ReturnType<typeof setTimeout> | null = null;
+    const channel = supabase
+      .channel('playoff-scores')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'playoff_games' }, () => {
+        if (soon) clearTimeout(soon);
+        soon = setTimeout(refresh, 400);
+      })
+      .subscribe();
     return () => {
       sub.remove();
+      supabase.removeChannel(channel);
+      if (soon) clearTimeout(soon);
       clearTimeout(first);
       if (timer) clearInterval(timer);
     };

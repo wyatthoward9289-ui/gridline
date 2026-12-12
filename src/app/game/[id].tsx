@@ -1,13 +1,17 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { LiveChatList } from '@/components/live-chat';
 import { SafeInput } from '@/components/safe-input';
 import { SchoolShield } from '@/components/school-shield';
 import { Card, Note, Pill, PressableScale, SectionTitle } from '@/components/ui';
 import { schoolById } from '@/data';
+import { useCloud } from '@/lib/cloud';
+import { useGameChat } from '@/lib/social';
 import { useStore } from '@/lib/store';
+import { friendlyError } from '@/lib/supabase';
 import { BRAND, usePalette } from '@/lib/theme';
 
 const Side = ({ id, score, showScore }: { id: string; score?: number; showScore: boolean }) => {
@@ -28,7 +32,9 @@ export default function GameScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const p = usePalette();
   const insets = useSafeAreaInsets();
-  const { games, picks, update, addChat, profile } = useStore();
+  const { games, picks, update, profile } = useStore();
+  const { profile: account } = useCloud();
+  const chat = useGameChat(id);
   const g = games.find((x) => x.id === id);
   if (!g) return null;
   const home = schoolById(g.home);
@@ -157,18 +163,22 @@ export default function GameScreen() {
         ) : null}
 
         <SectionTitle>Live chat</SectionTitle>
-        <View style={{ paddingHorizontal: 16, gap: 8 }}>
-          {g.chat.map((m) => (
-            <Text key={m.id} style={{ color: p.ink, fontSize: 15, lineHeight: 20 }}>
-              <Text style={{ fontWeight: '800', color: m.mine ? BRAND.orange : BRAND.blue }}>{m.mine ? profile.name : m.user} </Text>
-              {m.text}
-            </Text>
-          ))}
-          {g.chat.length === 0 ? <Text style={{ color: p.mute }}>No messages yet. Say something!</Text> : null}
-        </View>
-        <Note>Sample game. Chat is checked by Gridline Safety.</Note>
+        {g.chat.length ? (
+          <View style={{ paddingHorizontal: 16, gap: 8, marginBottom: 10 }}>
+            {g.chat.map((m) => (
+              <Text key={m.id} style={{ color: p.mute, fontSize: 15, lineHeight: 20 }}>
+                <Text style={{ fontWeight: '800' }}>{m.mine ? profile.name : m.user} </Text>
+                {m.text}
+              </Text>
+            ))}
+          </View>
+        ) : null}
+        <LiveChatList chat={chat} isAdmin={account?.is_admin} />
+        <Note>Sample game. The gray messages above are examples; new messages are real.</Note>
       </ScrollView>
-      <SafeInput placeholder="Chat with fans…" onSend={(t) => addChat(g.id, t)} bottom={insets.bottom} />
+      {chat.signedIn ? (
+        <SafeInput placeholder="Chat with fans…" onSend={(t) => chat.send(t).catch((e) => Alert.alert('Message not sent', friendlyError(e)))} bottom={insets.bottom} />
+      ) : null}
     </KeyboardAvoidingView>
   );
 }

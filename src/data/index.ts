@@ -144,6 +144,12 @@ SCHOOLS.sort((a, b) => Number(!!a.sample) - Number(!!b.sample));
 const SCHOOL_MAP = new Map(SCHOOLS.map((s) => [s.id, s]));
 export const schoolById = (id: string) => SCHOOL_MAP.get(id)!;
 export const findSchool = (id: string) => SCHOOL_MAP.get(id);
+// Adds a school that came from the online database (kept ahead of the made-up demo schools).
+export const registerSchool = (school: School) => {
+  const firstSample = SCHOOLS.findIndex((s) => s.sample);
+  SCHOOLS.splice(firstSample < 0 ? SCHOOLS.length : firstSample, 0, school);
+  SCHOOL_MAP.set(school.id, school);
+};
 
 export const STATE_NAME: Record<string, string> = {
   TX: 'Texas', FL: 'Florida', CA: 'California', GA: 'Georgia', AL: 'Alabama', LA: 'Louisiana',

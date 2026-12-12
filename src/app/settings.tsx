@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Platform, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,6 +7,8 @@ import { Icon } from '@/components/icon';
 import { SchoolShield } from '@/components/school-shield';
 import { Avatar, Button, Card, Chip, Note, PressableScale, SectionTitle } from '@/components/ui';
 import { ONBOARD_STATES, ROLES, SCHOOLS, stateLabel } from '@/data';
+import { useCloud } from '@/lib/cloud';
+import { agoLabel } from '@/lib/live';
 import { pickAvatar } from '@/lib/pick';
 import { isFlagged } from '@/lib/safety';
 import { useStore, type Toggles } from '@/lib/store';
@@ -28,6 +31,8 @@ export default function Settings() {
   const p = usePalette();
   const insets = useSafeAreaInsets();
   const store = useStore();
+  const cloud = useCloud();
+  const router = useRouter();
   const { profile, toggles, setToggle, update, follows, toggleFollow, homeState } = store;
   const [name, setName] = useState(profile.name);
   const nameBad = isFlagged(name) || !name.trim();
@@ -169,6 +174,14 @@ export default function Settings() {
 
       <SectionTitle>Account</SectionTitle>
       <Card style={{ marginHorizontal: 16, gap: 10 }}>
+        <Text style={{ color: p.mute, fontSize: 14 }}>
+          {cloud.profile ? `Signed in as ${cloud.profile.display_name}${cloud.profile.coach_school ? ' · ✓ verified coach' : ''}.` : 'Sign in to post in live game chat. Coaches can get verified to post scores and team alerts.'}
+        </Text>
+        <Button label={cloud.session ? 'Your Gridline account' : 'Sign in or create account'} onPress={() => router.push('/account')} />
+        {cloud.session ? <Button label="Coach tools" kind="ghost" onPress={() => router.push('/coach')} /> : null}
+        <Text style={{ color: p.mute, fontSize: 12.5 }}>
+          {cloud.dataStatus === 'online' ? `Schools and rankings are up to date from the Gridline database (${cloud.syncedAt ? agoLabel(cloud.syncedAt) : 'just now'}).` : cloud.dataStatus === 'cached' ? 'Showing the schools and rankings from your last download.' : 'Showing the schools and rankings built into the app.'}
+        </Text>
         <Button
           label="Redo welcome setup"
           kind="ghost"
